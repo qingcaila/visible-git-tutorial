@@ -20,6 +20,10 @@
 
 **核心觀念**：祕密的損害在「外洩」不在「commit」——所以誤推後**第一步永遠是 rotate（作廢 key）**，清歷史只是第二步。
 
+### 新增 `git-hygiene-rules.md` 可攜規則檔
+
+新增一份自包含、可直接丟進任何專案的 Git 規則檔：含「貼進 CLAUDE.md 的版本」（6 條強制規則）+ 完整三層規則（MUST/SHOULD/AUTO）+ 🔐 機敏資料 + 應用場景速查表。同時補掉手冊 / 動畫頁尾長期引用但不存在的 `git-hygiene-rules.md`（dangling reference）。
+
 ## 2026-06-02
 
 ### 新增「對 AI 說」自然語言對照（`372e522`）
