@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f4f1ea">
+<title>Git 衛生規則 · 速覽</title>
+<style>
+  :root {
+    --bg:#f4f1ea; --bg-2:#ebe7dd; --surface:#ffffff; --surface-2:#f0ece2;
+    --line:rgba(60,52,40,0.12); --line-strong:rgba(60,52,40,0.22);
+    --text:#2e2a22; --text-dim:#544e42; --muted:#8a8170;
+    --amber:#b07410; --amber-soft:rgba(176,116,16,0.12);
+    --teal:#2a8b6f; --teal-soft:rgba(42,139,111,0.12);
+    --rust:#b3501f; --rust-soft:rgba(179,80,31,0.12);
+    --violet:#6a4ea0; --pink:#9c3a52;
+    --mono:'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;
+    --serif:Georgia,'Noto Serif TC','Songti TC',serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden;padding-bottom:env(safe-area-inset-bottom);}
+  body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle at 15% 10%,rgba(232,163,61,0.07),transparent 50%),radial-gradient(circle at 85% 90%,rgba(167,139,217,0.07),transparent 50%);pointer-events:none;z-index:0;}
+  .wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 16px 64px;}
+  .nav-back{display:inline-flex;align-items:center;gap:6px;margin-top:24px;color:var(--muted);text-decoration:none;font-size:13px;font-family:var(--mono);padding:8px 14px;border:1px solid var(--line);border-radius:999px;transition:border-color .2s,color .2s;}
+  .nav-back:active{color:var(--text);border-color:var(--amber);}
+  header{padding:24px 0 24px;border-bottom:1px solid var(--line);margin-bottom:24px;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:0.25em;text-transform:uppercase;color:var(--amber);margin-bottom:14px;}
+  h1.main{font-family:var(--serif);font-weight:600;font-size:clamp(30px,8vw,44px);line-height:1.1;margin-bottom:14px;}
+  h1.main em{font-style:italic;color:var(--amber);}
+  .lede{font-size:15px;color:var(--text-dim);max-width:560px;line-height:1.65;}
+  .philo{background:var(--violet-soft,rgba(167,139,217,0.14));border-left:3px solid var(--violet);border-radius:0 10px 10px 0;padding:14px 16px;margin:20px 0;font-size:14px;color:var(--text-dim);line-height:1.7;}
+  .philo b{color:var(--text);}
+  .layer{margin:36px 0 0;}
+  .layer-head{display:flex;align-items:baseline;gap:10px;border-bottom:1.5px solid var(--line-strong);padding-bottom:8px;margin-bottom:16px;}
+  .layer-num{font-family:var(--mono);font-size:13px;font-weight:700;}
+  .layer-title{font-family:var(--serif);font-size:21px;font-weight:600;flex:1;}
+  .layer-for{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:0.05em;}
+  .layer.must .layer-num{color:var(--rust);}
+  .layer.should .layer-num{color:var(--amber);}
+  .layer.auto .layer-num{color:var(--teal);}
+  .rule{background:var(--bg-2);border:1px solid var(--line);border-left:3px solid var(--rust);border-radius:0 12px 12px 0;padding:14px 16px;margin-bottom:12px;}
+  .layer.should .rule{border-left-color:var(--amber);}
+  .layer.auto .rule{border-left-color:var(--teal);}
+  .rule-id{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:0.15em;padding:2px 8px;border-radius:4px;margin-bottom:8px;border:1px solid var(--line);}
+  .layer.must .rule-id{color:var(--rust);background:var(--rust-soft);}
+  .layer.should .rule-id{color:var(--amber);background:var(--amber-soft);}
+  .layer.auto .rule-id{color:var(--teal);background:var(--teal-soft);}
+  .rule-title{font-family:var(--serif);font-size:17px;font-weight:600;margin-bottom:8px;line-height:1.3;}
+  .rule-body{font-size:14px;color:var(--text-dim);line-height:1.7;}
+  .rule-body b{color:var(--text);}
+  .rule-body ul{margin:6px 0 0;padding-left:18px;}
+  .rule-body li{margin-bottom:4px;}
+  code{font-family:var(--mono);font-size:0.85em;background:var(--surface-2);color:var(--pink);padding:1px 6px;border-radius:4px;word-break:break-word;}
+  .term{font-family:var(--mono);font-size:12.5px;background:#0d0917;color:#e0d8ec;border-radius:10px;padding:12px 14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;border:1px solid var(--line);margin:12px 0;}
+  .term .hl{color:#e8a33d;font-weight:600;}
+  .term .co{color:#9a8db0;font-style:italic;}
+  .term .pr{color:#5cc9a8;}
+  .term .cm{color:#e8a09e;}
+  .term .ou{color:#cdbfa8;}
+  h2.sec{font-family:var(--serif);font-size:20px;font-weight:600;margin:36px 0 12px;}
+  table.ref{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px;}
+  table.ref th,table.ref td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
+  table.ref th{font-family:var(--mono);font-size:11px;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;}
+  table.ref td:first-child{color:var(--text-dim);}
+  table.ref code{font-size:11.5px;}
+  footer{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.7;}
+  footer a{color:var(--amber);text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="nav-back" href="index.html">← 回到首頁</a>
+
+  <header>
+    <div class="eyebrow">RULES · 可直接貼進 CLAUDE.md</div>
+    <h1 class="main">Git <em>衛生</em>規則</h1>
+    <p class="lede">從一次真實的分支事件提煉出來的規則。目標是讓「程序疏忽」無法疊加成「資料損失」。三層:強制、建議、自動化。</p>
+    <div class="philo"><b>設計哲學:</b>Git 的狀態是<b>事實問題,不是推論問題</b>。任何「我以為應該已經切過去」都不算數——動手前,分支狀態必須經過指令驗證,而不是對話推論。</div>
+  </header>
+
+  <!-- 第一層 MUST -->
+  <div class="layer must">
+    <div class="layer-head">
+      <span class="layer-num">第一層</span>
+      <span class="layer-title">強制規則(MUST)</span>
+      <span class="layer-for">給 AI 助理</span>
+    </div>
+
+    <div class="rule">
+      <span class="rule-id">RULE A1</span>
+      <div class="rule-title">切分支後必須驗證</div>
+      <div class="rule-body">執行 <code>git checkout</code> / <code>git switch</code> / <code>git checkout -b</code> 之後,<b>下一個寫檔動作前</b>,必須先跑 <code>git branch --show-current</code> 並回報實際輸出。不根據對話脈絡假設已切。</div>
+    </div>
+    <div class="rule">
+      <span class="rule-id">RULE A2</span>
+      <div class="rule-title">commit 永遠用 specific filenames</div>
+      <div class="rule-body">預設用 <code>git add &lt;檔案路徑&gt;</code>,不用 <code>git add -A</code> / <code>git add .</code> / <code>git commit -a</code>。唯一例外:開發者明確指示「全部加進去」,且當下已檢視 <code>git status</code> 確認沒有跨工作線污染。</div>
+    </div>
+    <div class="rule">
+      <span class="rule-id">RULE A3</span>
+      <div class="rule-title">切分支前必檢查 WIP</div>
+      <div class="rule-body">切換分支前必須先 <code>git status</code>。發現 unstaged / staged 改動,<b>停下來、回報、等決策</b>,三選一:
+        <ul><li><b>Commit</b>:在當前分支 commit(用 specific filenames)</li><li><b>Stash</b>:<code>git stash push -m "描述"</code></li><li><b>Worktree</b>:不切分支,改開 worktree</li></ul>
+      </div>
+    </div>
+    <div class="rule">
+      <span class="rule-id">RULE A4</span>
+      <div class="rule-title">並行工作線預設用 worktree</div>
+      <div class="rule-body">同時推進<b>兩條以上獨立工作線</b>、且檔案範圍可預期不重疊時,預設建議 <code>git worktree</code>,而非反覆切分支。判斷標準:不重疊 = 涉及的目錄沒交集(如 <code>src/data/...</code> vs <code>src/modules/...</code>)。</div>
+    </div>
+    <div class="rule">
+      <span class="rule-id">RULE A5</span>
+      <div class="rule-title">預覽/測試前必驗證分支</div>
+      <div class="rule-body">跑 <code>npm run dev</code> / 測試 / 預覽前,先 <code>git branch --show-current</code>。若開發者問「為什麼新功能不見了」,<b>第一個檢查項必定是當前分支</b>,在懷疑功能本身之前。</div>
+    </div>
+  </div>
+
+  <!-- 第二層 SHOULD -->
+  <div class="layer should">
+    <div class="layer-head">
+      <span class="layer-num">第二層</span>
+      <span class="layer-title">建議規則(SHOULD)</span>
+      <span class="layer-for">給開發者本人</span>
+    </div>
+    <div class="rule"><span class="rule-id">RULE B1</span><div class="rule-title">每次 commit 前先 git status</div><div class="rule-body">養成「commit 前先看一眼」的肌肉記憶。一秒鐘,擋掉八成意外。</div></div>
+    <div class="rule"><span class="rule-id">RULE B2</span><div class="rule-title">add -A 前先 git diff --staged</div><div class="rule-body">真要 <code>add -A</code>,先看一眼即將加進去的差異是否符合預期。尤其工作目錄有「不確定還在不在的舊檔」時。</div></div>
+    <div class="rule"><span class="rule-id">RULE B3</span><div class="rule-title">跑預覽前先看分支</div><div class="rule-body"><code>npm run dev</code> 前先確認分支。要看「最新合併進 main 的功能」,必須先 <code>git checkout main && git pull</code>,不能站在舊分支等。</div></div>
+    <div class="rule"><span class="rule-id">RULE B4</span><div class="rule-title">不重疊的並行工作線 → 直接開 worktree</div><div class="rule-body">準備同時推進兩條檔案不重疊的工作線時,先停下來開 worktree:<code>git worktree add ../專案-第二條線 &lt;分支&gt;</code>。WIP 飄移的成本遠大於開 worktree。</div></div>
+    <div class="rule"><span class="rule-id">RULE B5</span><div class="rule-title">重要的 WIP 不過夜</div><div class="rule-body">打算明天繼續的 WIP,今晚至少 stash:<code>git stash push -m "明天繼續:..."</code>。比讓它飄一整晚安全得多。</div></div>
+  </div>
+
+  <!-- 第三層 AUTO -->
+  <div class="layer auto">
+    <div class="layer-head">
+      <span class="layer-num">第三層</span>
+      <span class="layer-title">自動化(AUTO)</span>
+      <span class="layer-for">設定一次,永久受益</span>
+    </div>
+    <div class="rule"><span class="rule-id">RULE C1</span><div class="rule-title">.gitignore 必含條目</div><div class="rule-body">編輯器(<code>.vscode/</code>、<code>.idea/</code>)、系統(<code>.DS_Store</code>)、環境變數(<code>.env</code> 系列)、相依套件(<code>node_modules/</code>)、建置產物(<code>dist/</code>)、AI 工具本地設定(<code>.claude/settings.local.json</code>)。</div></div>
+    <div class="rule"><span class="rule-id">RULE C2</span><div class="rule-title">Shell prompt 顯示當前分支(強烈推薦)</div><div class="rule-body">讓終端機永遠顯示你站在哪個分支——眼睛掃到就看到,比每次手動查更有效。Git Bash 在 <code>~/.bashrc</code> 加:</div>
+      <div class="term"><span class="cm">parse_git_branch() {
+  git branch 2&gt; /dev/null | sed -e '/^[^*]/d' -e 's/* \(.*\)/ (\1)/'
+}
+export PS1="\u@\h \w\$(parse_git_branch) $ "</span></div>
+      <div class="rule-body">之後 prompt 長這樣:<code>qing@windows ~/myapp (feature/login) $</code></div>
+    </div>
+  </div>
+
+  <!-- CLAUDE.md 模板 -->
+  <h2 class="sec">貼進 CLAUDE.md 的精簡版</h2>
+  <p style="font-size:14px;color:var(--text-dim);">直接放進專案根目錄的 CLAUDE.md,Claude Code 每次 Git 操作就會遵守:</p>
+  <div class="term"><span class="hl">## Git 衛生規則(嚴格遵守)</span>
+
+<span class="ou">執行任何 Git 相關動作時,以下五條為強制規則:</span>
+
+<span class="ou">1. 切分支後,寫檔前先 `git branch --show-current` 驗證,</span>
+<span class="ou">   不根據對話脈絡假設</span>
+<span class="ou">2. commit 永遠用 specific filenames,不用 `git add -A`/`.`</span>
+<span class="ou">   (除非開發者明確指示)</span>
+<span class="ou">3. 切分支前必跑 `git status` 檢查 WIP,有 WIP 先停下來</span>
+<span class="ou">   問開發者(commit / stash / worktree 三選一)</span>
+<span class="ou">4. 兩條檔案不重疊的並行工作線,預設用 `git worktree`</span>
+<span class="ou">5. 跑預覽/測試前必驗證分支,「功能消失」類問題</span>
+<span class="ou">   第一動檢查分支位置</span></div>
+
+  <!-- 場景對照 -->
+  <h2 class="sec">應用場景對照</h2>
+  <table class="ref">
+    <thead><tr><th>情境</th><th>規則</th><th>動作</th></tr></thead>
+    <tbody>
+      <tr><td>AI 建議切分支,要驗證</td><td>A1</td><td><code>git branch --show-current</code></td></tr>
+      <tr><td>有 WIP 但要切分支</td><td>A3,B5</td><td>commit / stash / worktree</td></tr>
+      <tr><td>兩條獨立工作線並行</td><td>A4,B4</td><td>開 worktree</td></tr>
+      <tr><td>「新功能怎麼消失了」</td><td>A5,B3</td><td>先檢查分支位置</td></tr>
+      <tr><td>terminal 沒顯示分支</td><td>C2</td><td>設定 prompt(治本)</td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    <p>本規則從 2026-04-28 的分支事件提煉。每一條都對應事件中至少一個沒被擋下的失誤點。完整推導與時間線見手冊 PDF 的 Module 04 / 05。</p>
+    <p style="margin-top:10px;"><a href="index.html">← 回首頁</a> &nbsp;·&nbsp; <a href="animations.html">看互動動畫 →</a></p>
+  </footer>
+</div>
+</body>
+</html>

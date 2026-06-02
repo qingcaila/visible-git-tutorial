@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f4f1ea">
+<title>Git 動畫教學 · 看得見每一個指令</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --bg-2: #ebe7dd;
+    --surface: #ffffff;
+    --surface-2: #f0ece2;
+    --surface-3: #e2dccf;
+    --line: rgba(60,52,40,0.12);
+    --line-strong: rgba(60,52,40,0.22);
+    --text: #2e2a22;
+    --text-dim: #544e42;
+    --muted: #8a8170;
+    --amber: #b07410;
+    --amber-soft: rgba(176,116,16,0.12);
+    --teal: #2a8b6f;
+    --teal-soft: rgba(42,139,111,0.12);
+    --rust: #b3501f;
+    --rust-soft: rgba(179,80,31,0.12);
+    --pink: #9c3a52;
+    --violet: #6a4ea0;
+    --violet-soft: rgba(106,78,160,0.12);
+    --green: #639922;
+    --mono: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    --serif: Georgia, 'Noto Serif TC', 'Songti TC', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(232, 163, 61, 0.07), transparent 50%),
+      radial-gradient(circle at 85% 90%, rgba(167, 139, 217, 0.07), transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 0 16px 64px; }
+
+  /* ===== Header ===== */
+  header {
+    padding: 48px 0 28px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 14px;
+  }
+  h1.main {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(32px, 9vw, 48px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin-bottom: 16px;
+  }
+  h1.main em { font-style: italic; color: var(--amber); }
+  .lede {
+    font-size: 16px;
+    color: var(--text-dim);
+    max-width: 560px;
+    line-height: 1.65;
+  }
+
+  /* ===== 目錄 ===== */
+  .toc {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin: 24px 0 8px;
+  }
+  .toc a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .toc a:active { background: var(--surface-2); }
+  .toc a .n { font-family: var(--mono); font-size: 11px; color: var(--amber); font-weight: 700; }
+
+  /* ===== 區段 ===== */
+  section.demo {
+    margin: 40px 0;
+    scroll-margin-top: 16px;
+  }
+  .demo-head { margin-bottom: 16px; }
+  .demo-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  h2.demo-title {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(22px, 6vw, 30px);
+    line-height: 1.15;
+    margin-bottom: 8px;
+  }
+  .demo-sub { font-size: 15px; color: var(--text-dim); line-height: 1.6; }
+  .demo-sub code, p code, .caption code {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    background: var(--surface-2);
+    color: var(--pink);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  /* ===== 舞台通用 ===== */
+  .stage {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 16px;
+    margin-top: 16px;
+  }
+
+  .term {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    background: #0d0917;
+    color: #e0d8ec;
+    border-radius: 10px;
+    padding: 12px 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+    min-height: 44px;
+    border: 1px solid var(--line);
+  }
+  .term .pr { color: #5cc9a8; }
+  .term .cm { color: #e8a09e; }
+  .term .co { color: #9a8db0; font-style: italic; }
+  .term .hl { color: #e8a33d; font-weight: 600; }
+  .term .vi { color: #a78bd9; }
+  .term .rd { color: #d4603a; font-weight: 600; }
+
+  .caption {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    min-height: 60px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border-radius: 10px;
+    border-left: 3px solid var(--amber);
+  }
+  .caption b { color: var(--text); font-weight: 600; }
+  .caption.warn { border-left-color: var(--rust); }
+  .caption.ok { border-left-color: var(--teal); }
+  .caption.violet { border-left-color: var(--violet); }
+
+  /* ===== 控制列 ===== */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .btn:active { background: var(--surface-2); transform: scale(0.97); }
+  .btn.primary { background: var(--amber); border-color: var(--amber); color: #1a1424; font-weight: 600; }
+  .step-label { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .dots { display: flex; gap: 5px; margin-left: auto; }
+  .dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--surface-3); transition: background 0.3s, width 0.3s; }
+  .dots span.on { background: var(--amber); width: 18px; border-radius: 4px; }
+
+  /* ===== 三區 ===== */
+  .areas { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .area {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 8px;
+    min-height: 130px;
+    transition: box-shadow 0.3s, border-color 0.3s;
+  }
+  .area.glow-v { border-color: var(--violet); box-shadow: 0 0 0 1px var(--violet); }
+  .area.glow-a { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+  .area.glow-t { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+  .area .h { font-size: 12px; font-weight: 600; margin-bottom: 2px; display: flex; align-items: center; gap: 5px; }
+  .area .h .d { width: 7px; height: 7px; border-radius: 50%; }
+  .area.av .h .d { background: var(--violet); }
+  .area.aa .h .d { background: var(--amber); }
+  .area.at .h .d { background: var(--teal); }
+  .area .sub { font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .area .body { display: flex; flex-direction: column; gap: 5px; }
+  .chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 5px 7px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text);
+    border-left: 2px solid var(--muted);
+    animation: pop 0.4s ease both;
+    word-break: break-all;
+  }
+  .chip.v { border-left-color: var(--violet); }
+  .chip.a { border-left-color: var(--amber); }
+  .chip.t { border-left-color: var(--teal); color: var(--teal); }
+  .empty { font-size: 11px; color: var(--muted); font-style: italic; opacity: 0.6; padding: 8px 2px; text-align: center; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== 兩欄(push/pull / rebase) ===== */
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .col {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    min-height: 150px;
+  }
+  .col.local { border-top: 2px solid var(--violet); }
+  .col.remote { border-top: 2px solid var(--teal); }
+  .col .h { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+  .col.local .h { color: var(--violet); }
+  .col.remote .h { color: var(--teal); }
+  .col .sub { font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .cstack { display: flex; flex-direction: column-reverse; gap: 5px; }
+  .commit {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    animation: pop 0.4s ease both;
+  }
+  .commit .cd { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .commit .cd.v { background: var(--violet); }
+  .commit .cd.t { background: var(--teal); }
+  .commit .cd.s { background: linear-gradient(135deg, var(--violet), var(--teal)); }
+  .commit .hash { color: var(--pink); }
+  .commit .tag { margin-left: auto; font-size: 8px; padding: 2px 5px; border-radius: 3px; letter-spacing: 0.05em; }
+  .commit .tag.push { background: var(--violet-soft); color: var(--violet); }
+  .commit .tag.pull { background: var(--teal-soft); color: var(--teal); }
+  .commit .tag.sync { background: rgba(245,234,213,0.08); color: var(--text-dim); }
+
+  /* ===== 衝突檔案視圖 ===== */
+  .fileview {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .fv-head { background: var(--surface-2); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; }
+  .fv-name { color: var(--pink); font-size: 11px; }
+  .fv-badge { font-size: 9px; padding: 2px 7px; border-radius: 3px; letter-spacing: 0.05em; }
+  .fv-body { padding: 10px 12px; line-height: 1.85; }
+  .ln { display: flex; gap: 10px; color: var(--text-dim); }
+  .ln .num { color: var(--muted); width: 14px; text-align: right; flex-shrink: 0; user-select: none; }
+  .ln.mark { color: var(--rust); font-weight: 600; }
+  .ln.our { background: var(--violet-soft); color: var(--violet); }
+  .ln.their { background: var(--teal-soft); color: var(--teal); }
+  .ln.final { color: var(--amber); }
+
+  /* ===== worktree / 樹狀 ===== */
+  .repo-bar {
+    display: flex; align-items: center; gap: 9px;
+    padding: 9px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .repo-bar .d { width: 8px; height: 8px; border-radius: 50%; background: var(--violet); flex-shrink: 0; }
+  .repo-bar .note { font-family: var(--sans); font-size: 11px; color: var(--muted); margin-left: auto; }
+  .wt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .wt {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 9px;
+    background: var(--surface);
+    min-height: 110px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.45s, transform 0.45s, border-color 0.3s;
+  }
+  .wt.show { opacity: 1; transform: translateY(0); }
+  .wt.active { border-color: var(--violet); box-shadow: 0 0 0 1px var(--violet); }
+  .wt .tag { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 5px; }
+  .wt .path { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 5px; word-break: break-all; }
+  .wt .br { font-family: var(--mono); font-size: 10.5px; display: inline-flex; padding: 2px 7px; border-radius: 5px; }
+  .br-main { background: var(--amber-soft); color: var(--amber); }
+  .br-1 { background: var(--teal-soft); color: var(--teal); }
+  .br-2 { background: var(--amber-soft); color: var(--amber); }
+  .wt .who { font-size: 11px; color: var(--text-dim); margin-top: 7px; line-height: 1.45; }
+
+  /* ===== PR 生命週期(時間軸) ===== */
+  .pr-track { display: flex; flex-direction: column; gap: 0; margin-bottom: 12px; }
+  .pr-step {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 8px 0;
+    opacity: 0.32;
+    transition: opacity 0.4s;
+  }
+  .pr-step.on { opacity: 1; }
+  .pr-step .mark {
+    width: 26px; height: 26px; border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    background: var(--surface-2); color: var(--muted);
+    border: 1px solid var(--line);
+    transition: background 0.3s, color 0.3s, border-color 0.3s;
+  }
+  .pr-step.on .mark { background: var(--teal-soft); color: var(--teal); border-color: var(--teal); }
+  .pr-step.cur .mark { background: var(--amber); color: #1a1424; border-color: var(--amber); }
+  .pr-step .txt { font-size: 13px; line-height: 1.5; padding-top: 2px; }
+  .pr-step .txt b { color: var(--text); }
+  .pr-step .txt .s { color: var(--muted); font-size: 12px; }
+
+  /* ===== reflog 列表 ===== */
+  .reflog-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .rl {
+    font-family: var(--mono); font-size: 11.5px;
+    padding: 7px 10px; border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    display: flex; gap: 8px; align-items: center;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .rl.lost { opacity: 0.4; }
+  .rl.target { border-color: var(--teal); background: var(--teal-soft); opacity: 1; }
+  .rl .h { color: var(--amber); }
+  .rl .m { color: var(--text-dim); }
+  .rl .badge { margin-left: auto; font-size: 9px; padding: 2px 6px; border-radius: 3px; background: var(--teal-soft); color: var(--teal); }
+
+  footer {
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  footer code { font-family: var(--mono); font-size: 0.85em; color: var(--pink); }
+  .backtop {
+    display: inline-block;
+    margin-top: 12px;
+    color: var(--amber);
+    text-decoration: none;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="index.html" style="display:inline-flex;align-items:center;gap:6px;margin-top:24px;color:var(--muted);text-decoration:none;font-size:13px;font-family:var(--mono);padding:8px 14px;border:1px solid var(--line);border-radius:999px;">← 回到首頁</a>
+
+  <header>
+    <div class="eyebrow">INTERACTIVE · 看得見每一個指令</div>
+    <h1 class="main">Git <em>動畫</em>教學</h1>
+    <p class="lede">手冊裡的七個關鍵狀況,全部做成會動的分解動畫。每個都自動播放,也可以暫停、重播、逐步看。手機直接滑就能看完。</p>
+
+    <nav class="toc">
+      <a href="#s1"><span class="n">01</span> 三區模型</a>
+      <a href="#s2"><span class="n">02</span> Push / Pull</a>
+      <a href="#s3"><span class="n">03</span> 衝突解決</a>
+      <a href="#s4"><span class="n">04</span> Rebase</a>
+      <a href="#s5"><span class="n">05</span> Worktree</a>
+      <a href="#s6"><span class="n">06</span> PR 生命週期</a>
+      <a href="#s7"><span class="n">07</span> Reflog 救援</a>
+    </nav>
+  </header>
+
+  <!-- ============ 01 三區 ============ -->
+  <section class="demo" id="s1">
+    <div class="demo-head">
+      <div class="demo-tag">DEMO 01 · 基礎</div>
+      <h2 class="demo-title">三區模型:檔案怎麼流動</h2>
+      <p class="demo-sub">工作目錄 → <code>git add</code> → 暫存區 → <code>git commit</code> → 版本庫。看一個檔案怎麼一步步被存成快照。</p>
+    </div>
+    <div class="stage">
+      <div class="areas">
+        <div class="area av" id="a1w"><div class="h"><span class="d"></span>工作目錄</div><div class="sub">Working</div><div class="body" id="a1wb"></div></div>
+        <div class="area aa" id="a1s"><div class="h"><span class="d"></span>暫存區</div><div class="sub">Staging</div><div class="body" id="a1sb"></div></div>
+        <div class="area at" id="a1r"><div class="h"><span class="d"></span>版本庫</div><div class="sub">Repository</div><div class="body" id="a1rb"></div></div>
+      </div>
+      <div class="term" id="t1"> </div>
+      <div class="caption" id="c1"></div>
+      <div class="controls">
+        <button class="btn primary" id="p1"></button>
+        <button class="btn" data-reset="1">重播</button>
+        <span class="step-label" id="sl1"></span>
+        <span class="dots" id="d1"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 push/pull ============ -->
+  <section class="demo" id="s2">
+    <div class="demo-head">
+      <div class="demo-tag">DEMO 02 · GitHub</div>
+      <h2 class="demo-title">Push 與 Pull:兩邊怎麼同步</h2>
+      <p class="demo-sub">本機和 GitHub 各有一份完整歷史。看 commit 怎麼被推上去、拉下來,還有「push 被拒絕」是怎麼回事。</p>
+    </div>
+    <div class="stage">
+      <div class="twocol">
+        <div class="col local"><div class="h">你的電腦</div><div class="sub">Local</div><div class="cstack" id="a2l"></div></div>
+        <div class="col remote"><div class="h">GitHub</div><div class="sub">Remote</div><div class="cstack" id="a2r"></div></div>
+      </div>
+      <div class="term" id="t2"> </div>
+      <div class="caption" id="c2"></div>
+      <div class="controls">
+        <button class="btn primary" id="p2"></button>
+        <button class="btn" data-reset="2">重播</button>
+        <span class="step-label" id="sl2"></span>
+        <span class="dots" id="d2"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 衝突 ============ -->
+  <section class="demo" id="s3">
+    <div class="demo-head">
+      <div class="demo-tag">DEMO 03 · GitHub</div>
+      <h2 class="demo-title">衝突:兩邊改了同一行</h2>
+      <p class="demo-sub">衝突不是錯誤,是 Git 在說「這裡需要人工判斷」。看標記怎麼出現、怎麼裁決。</p>
+    </div>
+    <div class="stage">
+      <div id="a3"></div>
+      <div class="term" id="t3"> </div>
+      <div class="caption" id="c3"></div>
+      <div class="controls">
+        <button class="btn primary" id="p3"></button>
+        <button class="btn" data-reset="3">重播</button>
+        <span class="step-label" id="sl3"></span>
+        <span class="dots" id="d3"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 rebase ============ -->
+  <section class="demo" id="s4">
+    <div class="demo-head">
+      <div class="demo-tag">DEMO 04 · GitHub</div>
+      <h2 class="demo-title">Rebase:把草稿接到最新版上</h2>
+      <p class="demo-sub">你在舊版 main 上長出草稿,別人又更新了 main。Rebase 把你的 commit「重新接」到最新基礎上。</p>
+    </div>
+    <div class="stage">
+      <div class="twocol">
+        <div class="col remote"><div class="h">main(最新)</div><div class="sub">base</div><div class="cstack" id="a4m"></div></div>
+        <div class="col local"><div class="h">你的草稿</div><div class="sub">feature</div><div class="cstack" id="a4f"></div></div>
+      </div>
+      <div class="term" id="t4"> </div>
+      <div class="caption" id="c4"></div>
+      <div class="controls">
+        <button class="btn primary" id="p4"></button>
+        <button class="btn" data-reset="4">重播</button>
+        <span class="step-label" id="sl4"></span>
+        <span class="dots" id="d4"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 worktree ============ -->
+  <section class="demo" id="s5">
+    <div class="demo-head">
+      <div class="demo-tag">DEMO 05 · Worktree</div>
+      <h2 class="demo-title">Worktree:一個 repo 多個目錄</h2>
+      <p class="demo-sub">先切走 → add worktree → 進目錄各自工作。兩條工作線同時攤開,共用同一份 <code>.git</code>。</p>
+    </div>
+    <div class="stage">
+      <div class="repo-bar"><span class="d"></span><span>~/kodekloud/.git</span><span class="note">所有分支共用這份歷史</span></div>
+      <div class="wt-grid">
+        <div class="wt show" id="wt0"><div class="tag">主目錄</div><div class="path">kodekloud/</div><span class="br br-main" id="wt0b">⎇ algorithm1</span><div class="who" id="wt0w">你正站在這裡</div></div>
+        <div class="wt" id="wt1"><div class="tag">WORKTREE</div><div class="path">../algo1/</div><span class="br br-1">⎇ algorithm1</span><div class="who">演算法 1 · 獨立測試</div></div>
+        <div class="wt" id="wt2"><div class="tag">WORKTREE</div><div class="path">../algo2/</div><span class="br br-2">⎇ algorithm2</span><div class="who">演算法 2 · 同時 benchmark</div></div>
+      </div>
+      <div class="term" id="t5"> </div>
+      <div class="caption" id="c5"></div>
+      <div class="controls">
+        <button class="btn primary" id="p5"></button>
+        <button class="btn" data-reset="5">重播</button>
+        <span class="step-label" id="sl5"></span>
+        <span class="dots" id="d5"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 06 PR ============ -->
+  <section class="demo" id="s6">
+    <div class="demo-head">
+      <div class="demo-tag">DEMO 06 · GitHub</div>
+      <h2 class="demo-title">PR 生命週期:不是一次性提交</h2>
+      <p class="demo-sub">PR 是一個會持續更新的對話框。開了之後還能繼續 push、review、合併——看完整七步。</p>
+    </div>
+    <div class="stage">
+      <div class="pr-track" id="a6"></div>
+      <div class="term" id="t6"> </div>
+      <div class="caption" id="c6"></div>
+      <div class="controls">
+        <button class="btn primary" id="p6"></button>
+        <button class="btn" data-reset="6">重播</button>
+        <span class="step-label" id="sl6"></span>
+        <span class="dots" id="d6"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 07 reflog ============ -->
+  <section class="demo" id="s7">
+    <div class="demo-head">
+      <div class="demo-tag">DEMO 07 · 救命指令</div>
+      <h2 class="demo-title">Reflog:救回「消失」的 commit</h2>
+      <p class="demo-sub">reset 太多、以為 commit 不見了?<code>git reflog</code> 記錄所有 HEAD 的移動,30 天內幾乎都救得回來。</p>
+    </div>
+    <div class="stage">
+      <div class="reflog-list" id="a7"></div>
+      <div class="term" id="t7"> </div>
+      <div class="caption" id="c7"></div>
+      <div class="controls">
+        <button class="btn primary" id="p7"></button>
+        <button class="btn" data-reset="7">重播</button>
+        <span class="step-label" id="sl7"></span>
+        <span class="dots" id="d7"></span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>這份教學涵蓋 Git 最常遇到的七個狀況。完整的文字版規則與速查,見搭配的 <code>git-handbook.pdf</code> 與 <code>git-hygiene-rules.md</code>。</p>
+    <p style="margin-top:8px;">核心心法只有一條:<b style="color:var(--text-dim)">切分支後跑一次 <code>git branch --show-current</code></b>。</p>
+    <a class="backtop" href="#s1">↑ 回到第一個動畫</a>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var rand = function(){ return Math.random().toString(16).slice(2,9); };
+
+  function Player(opts){
+    this.steps = opts.steps;
+    this.render = opts.render;
+    this.i = 0;
+    this.playing = true;
+    this.timer = null;
+    this.playBtn = document.getElementById(opts.playId);
+    this.stepLabel = document.getElementById(opts.stepId);
+    this.dots = document.getElementById(opts.dotsId);
+    this.holdLast = opts.holdLast || 4200;
+    this.interval = opts.interval || 3200;
+    var self = this;
+    for (var k=0;k<this.steps.length;k++){ var sp=document.createElement('span'); this.dots.appendChild(sp); }
+    this.playBtn.addEventListener('click', function(){ self.toggle(); });
+    this.draw();
+    this.loop();
+    if (opts.observe){
+      var io = new IntersectionObserver(function(es){
+        es.forEach(function(e){ if(!e.isIntersecting && self.playing){ /* keep */ } });
+      });
+    }
+  }
+  Player.prototype.draw = function(){
+    this.render(this.i, this.steps[this.i]);
+    for (var d=0; d<this.dots.children.length; d++) this.dots.children[d].classList.toggle('on', d===this.i);
+    this.stepLabel.textContent = '步驟 ' + (this.i+1) + ' / ' + this.steps.length;
+    this.playBtn.innerHTML = this.playing ? '❚❚ 暫停' : '▶ 播放';
+  };
+  Player.prototype.loop = function(){
+    var self = this;
+    clearTimeout(this.timer);
+    var d = (this.i === this.steps.length-1) ? this.holdLast : this.interval;
+    this.timer = setTimeout(function(){
+      if (self.playing){ self.i = (self.i+1) % self.steps.length; self.draw(); self.loop(); }
+    }, d);
+  };
+  Player.prototype.toggle = function(){
+    this.playing = !this.playing;
+    this.draw();
+    if (this.playing) this.loop(); else clearTimeout(this.timer);
+  };
+  Player.prototype.reset = function(){
+    clearTimeout(this.timer); this.i = 0; this.playing = true; this.draw(); this.loop();
+  };
+
+  var players = {};
+
+  /* ---------- 01 三區 ---------- */
+  var a1wb=document.getElementById('a1wb'), a1sb=document.getElementById('a1sb'), a1rb=document.getElementById('a1rb');
+  var a1w=document.getElementById('a1w'), a1s=document.getElementById('a1s'), a1r=document.getElementById('a1r');
+  var h1hash = rand();
+  var steps1 = [
+    { w:['CLAUDE.md'], s:[], r:[], glow:'w', t:'<span class="co"># 在工作目錄編輯了一個檔案</span>', cap:'你在<b>工作目錄</b>改了 <code>CLAUDE.md</code>。狀態是 modified——Git 看得到,但還沒打包。', cc:'' },
+    { w:['CLAUDE.md','AGENTS.md'], s:[], r:[], glow:'w', t:'<span class="co"># 又改了第二個檔案</span>', cap:'再改一個 <code>AGENTS.md</code>。兩個檔案都還在工作目錄,都還沒進暫存區。', cc:'' },
+    { w:['AGENTS.md'], s:['CLAUDE.md'], r:[], glow:'a', t:'<span class="pr">$</span> <span class="cm">git add CLAUDE.md</span>', cap:'<b>只 add 一個檔。</b>用 specific filename,精準控制這次要打包哪個。<code>AGENTS.md</code> 留在工作目錄。', cc:'' },
+    { w:['AGENTS.md'], s:[], r:['snapshot'], glow:'t', t:'<span class="pr">$</span> <span class="cm">git commit -m "更新 CLAUDE.md"</span>', cap:'<b>建立快照。</b>暫存區的 <code>CLAUDE.md</code> 被存進版本庫,成為一個永久的 commit。', cc:'ok' }
+  ];
+  function render1(i, s){
+    a1w.className='area av'; a1s.className='area aa'; a1r.className='area at';
+    if(s.glow==='w') a1w.classList.add('glow-v');
+    if(s.glow==='a') a1s.classList.add('glow-a');
+    if(s.glow==='t') a1r.classList.add('glow-t');
+    a1wb.innerHTML = s.w.length? s.w.map(function(f){return '<span class="chip v">'+f+'</span>';}).join('') : '<div class="empty">空的</div>';
+    a1sb.innerHTML = s.s.length? s.s.map(function(f){return '<span class="chip a">'+f+'</span>';}).join('') : '<div class="empty">空的</div>';
+    a1rb.innerHTML = s.r.length? '<span class="chip t">'+h1hash+'<br>CLAUDE.md</span>' : '<div class="empty">尚無提交</div>';
+    document.getElementById('t1').innerHTML = s.t;
+    var c=document.getElementById('c1'); c.className='caption '+(s.cc||''); c.innerHTML=s.cap;
+  }
+  players[1] = new Player({steps:steps1, render:render1, playId:'p1', stepId:'sl1', dotsId:'d1'});
+
+  /* ---------- 02 push/pull ---------- */
+  var a2l=document.getElementById('a2l'), a2r=document.getElementById('a2r');
+  function commitHTML(c, side){
+    var synced = c.l && c.r;
+    var tag = synced ? '<span class="tag sync">SYNCED</span>' : (side==='l'? '<span class="tag push">待推送</span>' : '<span class="tag pull">待拉取</span>');
+    var dot = synced ? 's' : side==='l'?'v':'t';
+    return '<div class="commit"><span class="cd '+dot+'"></span><span class="hash">'+c.h+'</span>'+tag+'</div>';
+  }
+  var c_a=rand(), c_b=rand();
+  var steps2 = [
+    { local:[{h:c_a,l:1,r:0}], remote:[], t:'<span class="pr">$</span> <span class="cm">git commit -m "新功能"</span>', cap:'本機做了一個 commit。它<b>只在你電腦上</b>——標籤顯示「待推送」。', cc:'' },
+    { local:[{h:c_a,l:1,r:1}], remote:[{h:c_a,l:1,r:1}], t:'<span class="pr">$</span> <span class="cm">git push</span>', cap:'<b>Push 成功。</b>commit 上傳到 GitHub,兩邊都有了,變成 SYNCED。', cc:'ok' },
+    { local:[{h:c_a,l:1,r:1}], remote:[{h:c_a,l:1,r:1},{h:c_b,l:0,r:1}], t:'<span class="co"># 隊友推了一個 commit 上去</span>', cap:'隊友 push 了 <span style="color:var(--teal)">'+c_b+'</span>。GitHub 比你新了——這個 commit「待拉取」。', cc:'' },
+    { local:[{h:c_a,l:1,r:1}], remote:[{h:c_a,l:1,r:1},{h:c_b,l:0,r:1}], t:'<span class="pr">$</span> <span class="cm">git push</span>\n<span class="rd">! [rejected] 遠端比本機新</span>', cap:'<b>這時你 push 會被拒絕!</b>Git 不讓你覆蓋隊友的工作。必須先 pull。', cc:'warn' },
+    { local:[{h:c_a,l:1,r:1},{h:c_b,l:1,r:1}], remote:[{h:c_a,l:1,r:1},{h:c_b,l:1,r:1}], t:'<span class="pr">$</span> <span class="cm">git pull</span>', cap:'<b>Pull 把隊友的 commit 拉下來</b>,合進本機。現在兩邊一致,你才能繼續 push。', cc:'ok' }
+  ];
+  function render2(i,s){
+    a2l.innerHTML = s.local.length? s.local.map(function(c){return commitHTML(c,'l');}).join('') : '<div class="empty">尚無 commit</div>';
+    a2r.innerHTML = s.remote.length? s.remote.map(function(c){return commitHTML(c,'r');}).join('') : '<div class="empty">尚無 commit</div>';
+    document.getElementById('t2').innerHTML = s.t;
+    var c=document.getElementById('c2'); c.className='caption '+(s.cc||''); c.innerHTML=s.cap;
+  }
+  players[2] = new Player({steps:steps2, render:render2, playId:'p2', stepId:'sl2', dotsId:'d2'});
+
+  /* ---------- 03 衝突 ---------- */
+  function render3(i,s){ document.getElementById('a3').innerHTML=s.view; document.getElementById('t3').innerHTML=s.t; var c=document.getElementById('c3'); c.className='caption '+(s.cc||''); c.innerHTML=s.cap; }
+  var steps3 = [
+    { view:'<div class="fileview"><div class="fv-head"><span class="fv-name">README.md</span><span class="fv-badge" style="background:rgba(245,234,213,0.08);color:var(--muted)">初始</span></div><div class="fv-body"><div class="ln"><span class="num">1</span><span># 專案</span></div><div class="ln"><span class="num">2</span><span>Hello</span></div></div></div>',
+      t:'<span class="co"># 起點:你和隊友手上都是這個版本</span>', cap:'一個檔案,你和隊友都從同樣的 <code>Hello</code> 出發。', cc:'' },
+    { view:'<div class="fileview"><div class="fv-head"><span class="fv-name">README.md</span><span class="fv-badge" style="background:var(--rust-soft);color:var(--rust)">兩邊各改第 2 行</span></div><div class="fv-body"><div class="ln our"><span class="num">2</span><span>你:Hello, World!</span></div><div class="ln their"><span class="num">2</span><span>隊友:你好,世界!</span></div></div></div>',
+      t:'<span class="co"># 你改成英文,隊友改成中文,各自 commit</span>', cap:'你把第 2 行改成英文,隊友改成中文。<b>同一行、兩個版本。</b>', cc:'' },
+    { view:'<div class="fileview"><div class="fv-head"><span class="fv-name">README.md</span><span class="fv-badge" style="background:var(--rust-soft);color:var(--rust)">CONFLICT</span></div><div class="fv-body"><div class="ln mark"><span class="num">1</span><span>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span></div><div class="ln our"><span class="num">2</span><span>Hello, World!</span></div><div class="ln mark"><span class="num">3</span><span>=======</span></div><div class="ln their"><span class="num">4</span><span>你好,世界!</span></div><div class="ln mark"><span class="num">5</span><span>&gt;&gt;&gt;&gt;&gt;&gt;&gt; origin/main</span></div></div></div>',
+      t:'<span class="pr">$</span> <span class="cm">git pull</span>\n<span class="rd">CONFLICT: README.md 有衝突</span>', cap:'<b>Git 停下來!</b>它在檔案插了標記,把兩個版本都列出來,請你裁決。', cc:'warn' },
+    { view:'<div class="fileview"><div class="fv-head"><span class="fv-name">README.md</span><span class="fv-badge" style="background:var(--teal-soft);color:var(--teal)">RESOLVED</span></div><div class="fv-body"><div class="ln final"><span class="num">1</span><span># 專案</span></div><div class="ln final"><span class="num">2</span><span>Hello, World! / 你好,世界!</span></div></div></div>',
+      t:'<span class="pr">$</span> <span class="cm">git add README.md && git commit</span>', cap:'<b>你手動選好最終版</b>(這裡兩個都留),刪掉標記,再 add + commit 完成合併。', cc:'ok' }
+  ];
+  players[3] = new Player({steps:steps3, render:render3, playId:'p3', stepId:'sl3', dotsId:'d3'});
+
+  /* ---------- 04 rebase ---------- */
+  var a4m=document.getElementById('a4m'), a4f=document.getElementById('a4f');
+  function rc(h,cls,label){ return '<div class="commit"><span class="cd '+(cls||'v')+'"></span><span class="hash">'+h+'</span>'+(label?'<span class="tag '+(cls==='t'?'pull':'push')+'">'+label+'</span>':'')+'</div>'; }
+  var m1=rand(), f_a=rand(), f_b=rand(), m_new=rand(), f_a2=rand(), f_b2=rand();
+  var steps4 = [
+    { m:[{h:m1,c:'t'}], f:[{h:m1,c:'t'},{h:f_a,c:'v'},{h:f_b,c:'v'}], t:'<span class="co"># 你的草稿從這個 main 長出來,做了 a、b</span>', cap:'你的 feature 分支從 main 長出,做了兩個 commit <span style="color:var(--violet)">a、b</span>。', cc:'' },
+    { m:[{h:m1,c:'t'},{h:m_new,c:'t',label:'新'}], f:[{h:m1,c:'t'},{h:f_a,c:'v'},{h:f_b,c:'v'}], t:'<span class="co"># 別人更新了 main,你的草稿基礎變舊了</span>', cap:'這時<b>別人合併了新東西進 main</b>(<span style="color:var(--teal)">'+m_new+'</span>)。你的草稿還接在舊基礎上。', cc:'warn' },
+    { m:[{h:m1,c:'t'},{h:m_new,c:'t'}], f:[{h:m_new,c:'t'},{h:f_a2,c:'v',label:"a'"},{h:f_b2,c:'v',label:"b'"}], t:'<span class="pr">$</span> <span class="cm">git pull --rebase --autostash origin main</span>', cap:'<b>Rebase 把你的 a、b「重新接」到最新 main 上</b>,變成 <span style="color:var(--violet)">a\'、b\'</span>。像是「從最新版才開始長出來」一樣。', cc:'ok' },
+    { m:[{h:m1,c:'t'},{h:m_new,c:'t'}], f:[{h:m_new,c:'t'},{h:f_a2,c:'v'},{h:f_b2,c:'v'},{h:rand(),c:'v',label:'c'}], t:'<span class="co"># 基礎更新了,繼續做新的 commit c</span>', cap:'現在你站在最新基礎上,可以安心繼續做 <span style="color:var(--violet)">c</span>。<b>鐵則:已 push 的分支不要 rebase。</b>', cc:'violet' }
+  ];
+  function render4(i,s){
+    a4m.innerHTML = s.m.map(function(c){return rc(c.h,c.c,c.label);}).join('');
+    a4f.innerHTML = s.f.map(function(c){return rc(c.h,c.c,c.label);}).join('');
+    document.getElementById('t4').innerHTML=s.t;
+    var c=document.getElementById('c4'); c.className='caption '+(s.cc||''); c.innerHTML=s.cap;
+  }
+  players[4] = new Player({steps:steps4, render:render4, playId:'p4', stepId:'sl4', dotsId:'d4'});
+
+  /* ---------- 05 worktree ---------- */
+  var wt0=document.getElementById('wt0'), wt1=document.getElementById('wt1'), wt2=document.getElementById('wt2');
+  var wt0b=document.getElementById('wt0b'), wt0w=document.getElementById('wt0w');
+  var steps5 = [
+    { show:[0], active:[0], b:'algorithm1', w:'你正站在這裡', t:'<span class="co"># 你在 algorithm1,想同時比較 algo1 / algo2</span>', cap:'出發點:你人在 <b>algorithm1</b>。傳統做法一次只能簽出一個分支,看不到另一邊。', cc:'' },
+    { show:[0], active:[0], b:'master', w:'切到 master(讓出 algo1)', t:'<span class="pr">$</span> <span class="cm">git switch master</span>\n<span class="co"># 雷①:不能對正站著的分支開 worktree,先切走</span>', cap:'<b>先切離。</b>Git 規定同一分支不能同時在兩處簽出,所以先 switch 到 master,把 algorithm1 讓出來。', cc:'warn' },
+    { show:[0,1], active:[1], b:'master', w:'切到 master', t:'<span class="pr">$</span> <span class="cm">git worktree add ../algo1 feature/algorithm1</span>', cap:'<b>開第一個 worktree。</b>在上一層目錄(<code>../</code>)長出資料夾,自動掛上 algorithm1。主目錄不受影響。', cc:'' },
+    { show:[0,1,2], active:[2], b:'master', w:'切到 master', t:'<span class="pr">$</span> <span class="cm">git worktree add ../algo2 feature/algorithm2</span>', cap:'<b>再開第二個。</b>兩條工作線<b>同時存在</b>,各有檔案,但底層共用同一份 .git 歷史。', cc:'' },
+    { show:[0,1,2], active:[1], b:'master', w:'切到 master', t:'<span class="pr">$</span> <span class="cm">cd ../algo1</span>\n<span class="co"># 雷③:進目錄自動就是對應分支,免再 checkout</span>', cap:'<b>進目錄直接開工。</b>cd 進任一 worktree,就自動站在它的分支上。兩個資料夾並排,一邊跑 algo1、一邊 algo2。', cc:'ok' }
+  ];
+  function render5(i,s){
+    [wt0,wt1,wt2].forEach(function(el,idx){
+      el.classList.toggle('show', s.show.indexOf(idx)>=0);
+      el.classList.toggle('active', s.active.indexOf(idx)>=0);
+    });
+    wt0b.innerHTML = '⎇ '+s.b; wt0w.textContent = s.w;
+    document.getElementById('t5').innerHTML=s.t;
+    var c=document.getElementById('c5'); c.className='caption '+(s.cc||''); c.innerHTML=s.cap;
+  }
+  players[5] = new Player({steps:steps5, render:render5, playId:'p5', stepId:'sl5', dotsId:'d5'});
+
+  /* ---------- 06 PR ---------- */
+  var prSteps = [
+    {label:'Fork / 開分支', sub:'從 main 開出工作分支'},
+    {label:'Commit & Push', sub:'推到自己的分支'},
+    {label:'開 PR', sub:'送出合併申請'},
+    {label:'Review', sub:'reviewer 留言討論'},
+    {label:'再 push', sub:'同分支繼續 commit,PR 自動更新'},
+    {label:'批准', sub:'reviewer approve'},
+    {label:'Merge', sub:'合進 main,完成'}
+  ];
+  var a6=document.getElementById('a6');
+  a6.innerHTML = prSteps.map(function(s,idx){
+    return '<div class="pr-step" id="pr'+idx+'"><div class="mark">'+(idx+1)+'</div><div class="txt"><b>'+s.label+'</b><br><span class="s">'+s.sub+'</span></div></div>';
+  }).join('');
+  var steps6 = [
+    { cur:0, t:'<span class="pr">$</span> <span class="cm">git checkout -b feat/login</span>', cap:'從 main 開一條工作分支。所有改動都在這裡做,不碰 main。', cc:'' },
+    { cur:1, t:'<span class="pr">$</span> <span class="cm">git push -u origin feat/login</span>', cap:'commit 後推到自己的分支。', cc:'' },
+    { cur:2, t:'<span class="co"># 在 GitHub 點 Compare & pull request</span>', cap:'<b>開 PR。</b>這不是「最終提交」——而是<b>對話的開始</b>。', cc:'violet' },
+    { cur:3, t:'<span class="co"># reviewer:「能不能加個錯誤處理?」</span>', cap:'reviewer 留言給建議。PR 進入討論階段。', cc:'' },
+    { cur:4, t:'<span class="pr">$</span> <span class="cm">git commit -m "加錯誤處理" && git push</span>', cap:'<b>關鍵:同一個分支繼續 push,PR 會自動更新。</b>不用關掉重開新的 PR。', cc:'ok' },
+    { cur:5, t:'<span class="co"># reviewer 按下 Approve</span>', cap:'討論完成,reviewer 批准。', cc:'' },
+    { cur:6, t:'<span class="co"># 按下 Merge(或 Squash and merge)</span>', cap:'<b>合進 main,完成。</b>之後若還要改,就開新分支、新 PR。', cc:'ok' }
+  ];
+  function render6(i,s){
+    for(var k=0;k<prSteps.length;k++){
+      var el=document.getElementById('pr'+k);
+      el.classList.toggle('on', k<=s.cur);
+      el.classList.toggle('cur', k===s.cur);
+    }
+    document.getElementById('t6').innerHTML=s.t;
+    var c=document.getElementById('c6'); c.className='caption '+(s.cc||''); c.innerHTML=s.cap;
+  }
+  players[6] = new Player({steps:steps6, render:render6, playId:'p6', stepId:'sl6', dotsId:'d6', interval:2600});
+
+  /* ---------- 07 reflog ---------- */
+  var rl_a=rand(), rl_b=rand(), rl_c=rand();
+  var a7=document.getElementById('a7');
+  function render7(i,s){ a7.innerHTML=s.rows; document.getElementById('t7').innerHTML=s.t; var c=document.getElementById('c7'); c.className='caption '+(s.cc||''); c.innerHTML=s.cap; }
+  function row(h,m,cls,badge){ return '<div class="rl '+(cls||'')+'"><span class="h">'+h+'</span><span class="m">'+m+'</span>'+(badge?'<span class="badge">'+badge+'</span>':'')+'</div>'; }
+  var steps7 = [
+    { rows:row(rl_c,'commit: 重要功能','')+row(rl_b,'commit: 上一步','')+row(rl_a,'commit: 更早',''),
+      t:'<span class="co"># 你有三個 commit,一切正常</span>', cap:'正常狀態:三個 commit 排好排滿。', cc:'' },
+    { rows:row(rl_b,'你現在在這','')+row(rl_a,'更早',''),
+      t:'<span class="pr">$</span> <span class="cm">git reset --hard HEAD~1</span>\n<span class="rd"># 糟糕,reset 太多,重要功能不見了!</span>', cap:'<b>手滑 reset 太多!</b><span style="color:var(--rust)">'+rl_c+'</span> 從歷史「消失」了,工作目錄看不到它。', cc:'warn' },
+    { rows:row(rl_b,'HEAD@{0}: reset 後','')+row(rl_c,'HEAD@{1}: 那個被 reset 掉的 commit','target','救得回!')+row(rl_a,'HEAD@{2}: 更早',''),
+      t:'<span class="pr">$</span> <span class="cm">git reflog</span>', cap:'<b>別慌。</b>reflog 記錄了所有 HEAD 移動,<span style="color:var(--teal)">'+rl_c+'</span> 還在裡面——沒真的消失。', cc:'' },
+    { rows:row(rl_c,'commit: 重要功能','target','救回了')+row(rl_b,'commit: 上一步','')+row(rl_a,'commit: 更早',''),
+      t:'<span class="pr">$</span> <span class="cm">git reset --hard '+rl_c+'</span>', cap:'<b>救回來了。</b>用 reflog 看到的 hash,直接 reset 回去。第一反應永遠是先 <code>git reflog</code>,不要慌張亂下指令。', cc:'ok' }
+  ];
+  players[7] = new Player({steps:steps7, render:render7, playId:'p7', stepId:'sl7', dotsId:'d7'});
+
+  /* reset 按鈕 */
+  var resets = document.querySelectorAll('[data-reset]');
+  for (var r=0;r<resets.length;r++){
+    (function(btn){
+      btn.addEventListener('click', function(){ players[btn.getAttribute('data-reset')].reset(); });
+    })(resets[r]);
+  }
+})();
+</script>
+</body>
+</html>
