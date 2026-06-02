@@ -156,12 +156,67 @@ export PS1="\u@\h \w\$(parse_git_branch) $ "</span></div>
     </div>
   </div>
 
+  <!-- 機敏資料 -->
+  <div class="layer must" style="margin-top:44px;">
+    <div class="layer-head" style="border-bottom-color:var(--rust);">
+      <span class="layer-num" style="color:var(--rust);">🔐</span>
+      <span class="layer-title">機敏資料:什麼不能進 Git</span>
+      <span class="layer-for">最高優先</span>
+    </div>
+    <p style="font-size:14px;color:var(--text-dim);margin-bottom:14px;">把 key 或祕密 commit 上 public repo,是用 AI 寫程式的人最常見、後果最嚴重的災難。這跟「操作對不對」無關,而是「會不會出大事」——獨立記住。</p>
+
+    <div class="rule">
+      <span class="rule-id">A · 永不 COMMIT</span>
+      <div class="rule-title">這些東西永遠不該進 Git</div>
+      <div class="rule-body">
+        <ul>
+          <li><b>API key / token</b>:OpenAI <code>sk-…</code>、GitHub <code>ghp_</code>/<code>gho_</code>、Google <code>AIza…</code>、Telegram bot token…</li>
+          <li><b>環境變數檔</b>:<code>.env</code>、<code>.env.local</code></li>
+          <li><b>私鑰</b>:<code>id_rsa</code>、<code>*.pem</code>、<code>-----BEGIN PRIVATE KEY-----</code></li>
+          <li><b>含帳密的連線字串</b>:<code>postgres://user:pass@host/db</code></li>
+          <li><b>個資 / 本機資訊</b>:私人 email、電話、內網 IP、本機路徑</li>
+          <li><b>工具本地設定</b>:<code>.claude/settings.local.json</code>、<code>.vscode/</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="rule" style="border-left-color:var(--amber);">
+      <span class="rule-id" style="color:var(--amber);background:var(--amber-soft);">B · 預防</span>
+      <div class="rule-title">三道防線,擋在 commit 之前</div>
+      <div class="rule-body">
+        <ul>
+          <li><b>① .gitignore 先擋</b>:把上面那些列進去(清單見 RULE C1)。沒有 <code>.gitignore</code> 的 repo,遲早誤推。</li>
+          <li><b>② specific filenames</b>:<code>git add &lt;檔案&gt;</code> 指定要加什麼,不要 <code>git add -A</code>(RULE A2)。</li>
+          <li><b>③ commit 前看一眼</b>:<code>git status</code> + <code>git diff --staged</code>(RULE B1/B2)。</li>
+        </ul>
+        <p style="margin-top:6px;">進階:用 <code>gitleaks</code> 或 <code>git-secrets</code> 設 pre-commit hook,自動掃描並攔截含祕密的 commit。</p>
+      </div>
+      <div class="say"><span class="sl">對 AI 說</span><span class="q">「commit 前幫我掃一下,有沒有把 .env、key、token 之類的祕密加進去」</span></div>
+    </div>
+
+    <div class="callout warn">
+      <p><b>C · 萬一推上去了——刪檔不夠!</b>把祕密刪掉再 commit <b>沒有用</b>:它永遠留在 Git 歷史裡,而且 public repo 幾秒內就被爬蟲掃走。正確處置三步:</p>
+    </div>
+    <div class="term"><span class="comment"># ① 第一要務:立刻把那把 key 作廢 / 重新產生(rotate)</span>
+<span class="comment">#    假設它已外洩——去服務商後台 revoke、產生新的</span>
+
+<span class="comment"># ② 從 Git 歷史徹底清掉(不只刪最新版)</span>
+<span class="pr">$</span> <span class="cm">git filter-repo --invert-paths --path .env</span>
+<span class="pr">$</span> <span class="cm">git push --force</span>
+
+<span class="comment"># ③ 假設已外洩:檢查有無被濫用、通知相關方</span></div>
+    <div class="rule" style="border-left-color:var(--teal);">
+      <span class="rule-id" style="color:var(--teal);background:var(--teal-soft);">記住</span>
+      <div class="rule-body"><b>祕密的損害在「外洩」,不在「commit」。</b>所以第一步永遠是 rotate(作廢那把 key),清歷史只是第二步。順序不能反——你 force push 清掉歷史前,對方可能早就抓走了。</div>
+    </div>
+  </div>
+
   <!-- CLAUDE.md 模板 -->
   <h2 class="sec">貼進 CLAUDE.md 的精簡版</h2>
   <p style="font-size:14px;color:var(--text-dim);">直接放進專案根目錄的 CLAUDE.md,Claude Code 每次 Git 操作就會遵守:</p>
   <div class="term"><span class="hl">## Git 衛生規則(嚴格遵守)</span>
 
-<span class="ou">執行任何 Git 相關動作時,以下五條為強制規則:</span>
+<span class="ou">執行任何 Git 相關動作時,以下六條為強制規則:</span>
 
 <span class="ou">1. 切分支後,寫檔前先 `git branch --show-current` 驗證,</span>
 <span class="ou">   不根據對話脈絡假設</span>
@@ -171,7 +226,9 @@ export PS1="\u@\h \w\$(parse_git_branch) $ "</span></div>
 <span class="ou">   問開發者(commit / stash / worktree 三選一)</span>
 <span class="ou">4. 兩條檔案不重疊的並行工作線,預設用 `git worktree`</span>
 <span class="ou">5. 跑預覽/測試前必驗證分支,「功能消失」類問題</span>
-<span class="ou">   第一動檢查分支位置</span></div>
+<span class="ou">   第一動檢查分支位置</span>
+<span class="ou">6. 絕不 commit 祕密(.env、API key、token、私鑰),</span>
+<span class="ou">   commit 前主動掃描;誤推先 rotate 再清歷史</span></div>
 
   <!-- 場景對照 -->
   <h2 class="sec">應用場景對照</h2>
@@ -183,6 +240,8 @@ export PS1="\u@\h \w\$(parse_git_branch) $ "</span></div>
       <tr><td>兩條獨立工作線並行</td><td>A4,B4</td><td>開 worktree</td></tr>
       <tr><td>「新功能怎麼消失了」</td><td>A5,B3</td><td>先檢查分支位置</td></tr>
       <tr><td>terminal 沒顯示分支</td><td>C2</td><td>設定 prompt(治本)</td></tr>
+      <tr><td>怕把祕密 commit 上去</td><td>🔐 A,B</td><td>.gitignore + 掃描,specific filenames</td></tr>
+      <tr><td>不小心把 key 推上 public</td><td>🔐 C</td><td>先 rotate 作廢,再清歷史 force push</td></tr>
     </tbody>
   </table>
 

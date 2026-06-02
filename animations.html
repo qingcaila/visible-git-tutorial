@@ -453,6 +453,7 @@
       <a href="#s5"><span class="n">05</span> Worktree</a>
       <a href="#s6"><span class="n">06</span> PR 生命週期</a>
       <a href="#s7"><span class="n">07</span> Reflog 救援</a>
+      <a href="#s8"><span class="n">08</span> 祕密外洩</a>
     </nav>
 
     <div class="intro-note">💬 每個動畫下面都附一句<b>「對 AI 說」</b>——同樣的操作,現在可以直接用講的請 AI(像 Claude Code)做。但<b>看得懂動畫裡的底層,你才驗證得了 AI 做的對不對</b>:它一樣會切錯分支、會多包檔案、會在衝突裡亂選。</div>
@@ -620,8 +621,29 @@
     </div>
   </section>
 
+  <!-- ============ 08 祕密外洩 ============ -->
+  <section class="demo" id="s8">
+    <div class="demo-head">
+      <div class="demo-tag">DEMO 08 · 安全</div>
+      <h2 class="demo-title">祕密外洩:把 key commit 上去了</h2>
+      <p class="demo-sub">不小心把含 API key 的 <code>.env</code> 推上 public repo。看為什麼「刪檔」救不了,以及正確的處置順序——<b>先作廢、再清歷史</b>。</p>
+    </div>
+    <div class="stage">
+      <div id="a8"></div>
+      <div class="term" id="t8"> </div>
+      <div class="caption" id="c8"></div>
+      <div class="controls">
+        <button class="btn primary" id="p8"></button>
+        <button class="btn" data-reset="8">重播</button>
+        <span class="step-label" id="sl8"></span>
+        <span class="dots" id="d8"></span>
+      </div>
+      <div class="say"><span class="ic">💬</span><div class="sb"><span class="sl">對 AI 說</span><span class="q">「我好像把含 API key 的 .env commit 上去了,幫我把 key 作廢、再從 git 歷史徹底清掉」</span></div></div>
+    </div>
+  </section>
+
   <footer>
-    <p>這份教學涵蓋 Git 最常遇到的七個狀況。完整的文字版規則與速查,見搭配的 <code>git-handbook.pdf</code> 與 <code>git-hygiene-rules.md</code>。</p>
+    <p>這份教學涵蓋 Git 最常遇到的八個狀況。完整的文字版規則與速查,見搭配的 <code>git-handbook.pdf</code> 與 <code>git-hygiene-rules.md</code>。</p>
     <p style="margin-top:8px;">核心心法只有一條:<b style="color:var(--text-dim)">切分支後跑一次 <code>git branch --show-current</code></b>。</p>
     <a class="backtop" href="#s1">↑ 回到第一個動畫</a>
   </footer>
@@ -829,6 +851,66 @@
       t:'<span class="pr">$</span> <span class="cm">git reset --hard '+rl_c+'</span>', cap:'<b>救回來了。</b>用 reflog 看到的 hash,直接 reset 回去。第一反應永遠是先 <code>git reflog</code>,不要慌張亂下指令。', cc:'ok' }
   ];
   players[7] = new Player({steps:steps7, render:render7, playId:'p7', stepId:'sl7', dotsId:'d7'});
+
+  /* ---------- 08 祕密外洩 ---------- */
+  function render8(i,s){ document.getElementById('a8').innerHTML=s.view; document.getElementById('t8').innerHTML=s.t; var c=document.getElementById('c8'); c.className='caption '+(s.cc||''); c.innerHTML=s.cap; }
+  var envChip = '<div style="font-family:var(--mono);font-size:10px;color:var(--rust);margin-top:6px;padding:5px 7px;background:var(--rust-soft);border-radius:5px;word-break:break-all;">API_KEY = sk-live-a7e9c04b2f1e</div>';
+  var steps8 = [
+    { view:'<div class="twocol">'
+        +'<div class="col local"><div class="h">你的電腦</div><div class="sub">Local</div>'
+          +'<div class="commit"><span class="cd v"></span><span class="hash">.env</span><span class="tag" style="background:var(--rust-soft);color:var(--rust);">含 KEY</span></div>'
+          +envChip
+        +'</div>'
+        +'<div class="col remote"><div class="h">GitHub · Public</div><div class="sub">Remote</div><div class="empty">尚未 push</div></div>'
+      +'</div>',
+      t:'<span class="pr">$</span> <span class="cm">git add .</span>  <span class="co"># 連 .env 一起加了!</span>\n<span class="pr">$</span> <span class="cm">git commit -m "加上設定"</span>',
+      cap:'你用 <code>git add .</code> 把<b>所有檔案</b>加進去——含那個藏了 API key 的 <code>.env</code>。它現在進了本機 commit。', cc:'' },
+
+    { view:'<div class="twocol">'
+        +'<div class="col local"><div class="h">你的電腦</div><div class="sub">Local</div>'
+          +'<div class="commit"><span class="cd v"></span><span class="hash">.env</span><span class="tag" style="background:var(--rust-soft);color:var(--rust);">含 KEY</span></div>'
+        +'</div>'
+        +'<div class="col remote"><div class="h">GitHub · Public</div><div class="sub">全世界可見</div>'
+          +'<div class="commit"><span class="cd t"></span><span class="hash">.env</span><span class="tag" style="background:var(--rust-soft);color:var(--rust);">KEY 暴露</span></div>'
+          +'<div style="font-family:var(--mono);font-size:10px;color:var(--rust);margin-top:6px;padding:5px 7px;background:var(--rust-soft);border-radius:5px;">🤖 爬蟲幾秒內掃走金鑰</div>'
+        +'</div>'
+      +'</div>',
+      t:'<span class="pr">$</span> <span class="cm">git push</span>\n<span class="rd">⚠ API key 現在對全世界公開</span>',
+      cap:'<b>push 上 public repo,key 就公開了。</b>不是「沒人會看到」——自動爬蟲專門掃 GitHub 找金鑰,幾秒內抓走拿去盜用。', cc:'warn' },
+
+    { view:'<div class="twocol">'
+        +'<div class="col local"><div class="h">你的電腦</div><div class="sub">工作目錄乾淨</div>'
+          +'<div class="empty" style="color:var(--teal);opacity:1;">.env 已刪 ✓</div>'
+        +'</div>'
+        +'<div class="col remote"><div class="h">GitHub · Public</div><div class="sub">最新版乾淨…</div>'
+          +'<div class="empty" style="color:var(--teal);opacity:1;">看起來沒了</div>'
+        +'</div>'
+      +'</div>'
+      +'<div style="margin-top:8px;padding:9px 11px;border:1px solid var(--rust);border-radius:8px;background:var(--surface);">'
+        +'<div style="font-family:var(--mono);font-size:9px;letter-spacing:0.1em;color:var(--muted);margin-bottom:5px;">GIT 歷史 (git log)</div>'
+        +'<div style="font-family:var(--mono);font-size:11px;color:var(--text-dim);">b2c3d4 移除 .env</div>'
+        +'<div style="font-family:var(--mono);font-size:11px;color:var(--rust);margin-top:3px;">9f8e7d 加上設定 &nbsp;←&nbsp; .env(含 key)<b>還在這個 commit ⚠</b></div>'
+      +'</div>',
+      t:'<span class="pr">$</span> <span class="cm">git rm .env && git commit -m "移除 .env"</span>\n<span class="pr">$</span> <span class="cm">git push</span>',
+      cap:'<b>刪檔再 commit——沒用!</b>工作目錄乾淨了,但 key <b>永遠留在歷史的舊 commit 裡</b>。任何人翻 <code>git log</code> 都看得到。', cc:'warn' },
+
+    { view:'<div style="padding:4px 0;">'
+        +'<div class="commit" style="background:var(--rust-soft);"><span class="cd" style="background:var(--rust);"></span><span class="hash" style="text-decoration:line-through;color:var(--muted);">sk-live-a7e9c04b2f1e</span><span class="tag" style="background:var(--rust-soft);color:var(--rust);">已作廢</span></div>'
+        +'<div class="commit" style="margin-top:6px;background:var(--teal-soft);"><span class="cd t"></span><span class="hash" style="color:var(--teal);">sk-live-新-3d5f9a</span><span class="tag pull">新 key</span></div>'
+        +'<div style="font-size:12px;color:var(--text-dim);margin-top:8px;">舊 key 就算還躺在歷史裡,作廢後也<b>無法被盜用</b>。</div>'
+      +'</div>',
+      t:'<span class="co"># 第一要務:到服務商後台(OpenAI / GitHub …)</span>\n<span class="co"># revoke 舊 key、產生新的 → 換掉程式裡的設定</span>',
+      cap:'<b>第一步永遠是 rotate(作廢那把 key)。</b>祕密的損害在「被盜用」,不在「還在歷史裡」。作廢後,洩漏的 key 就變廢紙。', cc:'ok' },
+
+    { view:'<div class="twocol">'
+        +'<div class="col remote"><div class="h">GitHub · Public</div><div class="sub">歷史也乾淨了</div><div class="empty" style="color:var(--teal);opacity:1;">.env 從所有 commit 移除 ✓</div></div>'
+        +'<div class="col local"><div class="h">新 key</div><div class="sub">放 .env + .gitignore</div><div class="empty" style="color:var(--teal);opacity:1;">不會再被追蹤 ✓</div></div>'
+      +'</div>'
+      +'<div style="margin-top:8px;padding:9px 11px;border:1px solid var(--teal);border-radius:8px;background:var(--surface);font-size:12px;color:var(--text-dim);">順序鐵則:<b>① rotate 作廢 → ② 清歷史 → ③ 用 .gitignore 擋住 .env</b>,以後不再重演。</div>',
+      t:'<span class="co"># 最後才清歷史(把 .env 從所有 commit 抹掉)</span>\n<span class="pr">$</span> <span class="cm">git filter-repo --invert-paths --path .env</span>\n<span class="pr">$</span> <span class="cm">git push --force</span>',
+      cap:'<b>最後才清歷史。</b>用 <code>git filter-repo</code>(或 BFG)把 .env 從每個 commit 抹掉,再 force push。並把 .env 加進 .gitignore,根治。', cc:'ok' }
+  ];
+  players[8] = new Player({steps:steps8, render:render8, playId:'p8', stepId:'sl8', dotsId:'d8'});
 
   /* reset 按鈕 */
   var resets = document.querySelectorAll('[data-reset]');

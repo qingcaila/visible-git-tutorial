@@ -6,6 +6,20 @@
 
 ---
 
+## 2026-06-03
+
+### 新增「機敏資料 / 祕密管理」教學
+
+補上 Git 教學常被漏掉、但後果最嚴重的一塊：哪些東西不能 commit、怎麼預防、誤推了怎麼處置。
+
+**新增**
+- `rules.html`：AUTO 層後新增「🔐 機敏資料：什麼不能進 Git」區塊，分三部分——A 不該 commit 什麼（key/token/.env/私鑰/連線字串/個資）、B 預防（.gitignore + specific filenames + commit 前掃描 + gitleaks/git-secrets）、C 外洩處置（**先 rotate 作廢、再 `git filter-repo` 清歷史**）。「貼進 CLAUDE.md 的精簡版」加第 6 條，場景對照表加 2 列。
+- `animations.html`：新增**第 8 個互動動畫「祕密外洩」**——commit `.env` → push 到 public（爬蟲掃走）→ 刪檔但歷史仍在 → rotate + 清歷史。含「對 AI 說」框。
+- `git-handbook-source.html` / `git-handbook.md`：Module 05 加「05.4 機敏資料」章節（A/B/C），Module 06 加「TIP 16 · 不小心把 key commit 上去了」，Pro Tips 計數 15→16，速查表加一列。
+- `git-handbook.pdf`：以 weasyprint 重新產生（42 → **44 頁**）。
+
+**核心觀念**：祕密的損害在「外洩」不在「commit」——所以誤推後**第一步永遠是 rotate（作廢 key）**，清歷史只是第二步。
+
 ## 2026-06-02
 
 ### 新增「對 AI 說」自然語言對照（`372e522`）

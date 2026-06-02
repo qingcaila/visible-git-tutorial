@@ -231,14 +231,14 @@ code { font-size: 9.5pt; background: var(--paper-cool); color: var(--pink); padd
 <div class="cover">
   <div class="cover-eyebrow">A COMPLETE HANDBOOK · 完整版手冊</div>
   <div class="cover-title">看得見的 <em>Git</em><br>從零到實戰</div>
-  <div class="cover-subtitle">把抽象的版本控制,變成你可以理解、可以查閱、可以動手實踐的一份完整手冊。從基礎觀念到事件分析,從規則模板到 15 個實戰技巧,六個模組一次到位。</div>
+  <div class="cover-subtitle">把抽象的版本控制,變成你可以理解、可以查閱、可以動手實踐的一份完整手冊。從基礎觀念到事件分析,從規則模板到 16 個實戰技巧,六個模組一次到位。</div>
   <div class="cover-modules">
     <div><span class="num">01</span>看得見的 Git</div>
     <div><span class="num">02</span>本機 × 雲端 同步</div>
     <div><span class="num">03</span>Worktree 並行</div>
     <div><span class="num">04</span>分支事件分析</div>
     <div><span class="num">05</span>Git 衛生規則</div>
-    <div><span class="num">06</span>15 個 Pro Tips</div>
+    <div><span class="num">06</span>16 個 Pro Tips</div>
   </div>
   <div class="cover-meta">
     <span>A COMPLETE EDITION</span>
@@ -299,7 +299,7 @@ code { font-size: 9.5pt; background: var(--paper-cool); color: var(--pink); padd
   </div>
 
   <div class="toc-section">
-    <div class="toc-mod-head"><div class="toc-mod-num">06</div><div class="toc-mod-title">15 個 Pro Tips · 實戰小技巧</div><div class="toc-mod-page">P. 034</div></div>
+    <div class="toc-mod-head"><div class="toc-mod-num">06</div><div class="toc-mod-title">16 個 Pro Tips · 實戰小技巧</div><div class="toc-mod-page">P. 034</div></div>
     <ul class="toc-chapters">
       <li><span class="ch-num">06.1</span><span class="ch-title">PR 生命週期(5 個技巧)</span><span class="ch-page">034</span></li>
       <li><span class="ch-num">06.2</span><span class="ch-title">Commit 微操作(5 個技巧)</span><span class="ch-page">036</span></li>
@@ -835,11 +835,59 @@ code { font-size: 9.5pt; background: var(--paper-cool); color: var(--pink); padd
 <span class="cmd">export PS1="\u@\h \w\$(parse_git_branch) $ "</span></div>
 <p style="font-size: 9.5pt;">之後 prompt 會長這樣:<code>qing@windows ~/myapp (feature/login) $</code></p>
 
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 05.4 · 機敏資料</div>
+<h1>機敏資料:什麼不能進 Git</h1>
+<p>把 key 或祕密 commit 上 public repo,是用 AI 寫程式的人<strong>最常見、後果最嚴重</strong>的災難。這跟「操作對不對」無關,而是「會不會出大事」——獨立記住。</p>
+
+<div class="rule-card must">
+  <div class="rule-id">A · 永不 COMMIT</div>
+  <div class="rule-title">這些東西永遠不該進 Git</div>
+  <div class="rule-body">
+    <ul>
+      <li><strong>API key / token</strong>:OpenAI <code>sk-…</code>、GitHub <code>ghp_</code>/<code>gho_</code>、Google <code>AIza…</code>、Telegram bot token…</li>
+      <li><strong>環境變數檔</strong>:<code>.env</code>、<code>.env.local</code></li>
+      <li><strong>私鑰</strong>:<code>id_rsa</code>、<code>*.pem</code>、<code>-----BEGIN PRIVATE KEY-----</code></li>
+      <li><strong>含帳密的連線字串</strong>:<code>postgres://user:pass@host/db</code></li>
+      <li><strong>個資 / 本機資訊</strong>:私人 email、電話、內網 IP、本機路徑</li>
+      <li><strong>工具本地設定</strong>:<code>.claude/settings.local.json</code>、<code>.vscode/</code></li>
+    </ul>
+  </div>
+</div>
+
+<div class="rule-card should">
+  <div class="rule-id">B · 預防</div>
+  <div class="rule-title">三道防線,擋在 commit 之前</div>
+  <div class="rule-body">
+    <ul>
+      <li><strong>① .gitignore 先擋</strong>:把上面那些列進去(清單見 RULE C1)。沒有 <code>.gitignore</code> 的 repo,遲早誤推。</li>
+      <li><strong>② specific filenames</strong>:<code>git add &lt;檔案&gt;</code> 指定要加什麼,不要 <code>git add -A</code>(RULE A2)。</li>
+      <li><strong>③ commit 前看一眼</strong>:<code>git status</code> + <code>git diff --staged</code>。</li>
+    </ul>
+    進階:用 <code>gitleaks</code> 或 <code>git-secrets</code> 設 pre-commit hook,自動掃描並攔截含祕密的 commit。
+  </div>
+</div>
+
+<div class="callout warn">
+<p><strong>C · 萬一推上去了——刪檔不夠!</strong>把祕密刪掉再 commit <strong>沒有用</strong>:它永遠留在 Git 歷史裡,而且 public repo 幾秒內就被爬蟲掃走。正確處置三步:</p>
+</div>
+<div class="terminal"><span class="comment"># ① 第一要務:立刻把那把 key 作廢 / 重新產生(rotate)</span>
+<span class="comment">#    假設它已外洩——去服務商後台 revoke、產生新的</span>
+
+<span class="comment"># ② 從 Git 歷史徹底清掉(不只刪最新版)</span>
+<span class="prompt">$</span> <span class="cmd">git filter-repo --invert-paths --path .env</span>
+<span class="prompt">$</span> <span class="cmd">git push --force</span>
+
+<span class="comment"># ③ 假設已外洩:檢查有無被濫用、通知相關方</span></div>
+<div class="callout teal">
+<p><strong>順序鐵則</strong>:祕密的損害在「外洩」,不在「commit」。所以<strong>第一步永遠是 rotate(作廢 key)</strong>,清歷史只是第二步——你 force push 前,對方可能早就抓走了。</p>
+</div>
+<div class="say"><span class="say-label">對 AI 說</span><span class="say-q">「commit 前幫我掃一下,有沒有把 .env、key、token 之類的祕密加進去」</span></div>
+
 <h3>貼進 CLAUDE.md 的精簡版</h3>
 <p>把這一段直接放進專案根目錄的 CLAUDE.md,Claude Code 就會在每次 Git 操作時遵守:</p>
 <div class="terminal"><span class="hl">## Git 衛生規則(嚴格遵守)</span>
 
-<span class="out">執行任何 Git 相關動作時,以下五條為強制規則:</span>
+<span class="out">執行任何 Git 相關動作時,以下六條為強制規則:</span>
 
 <span class="out">1. 切分支後,寫檔前先 `git branch --show-current` 驗證,</span>
 <span class="out">   不根據對話脈絡假設</span>
@@ -856,6 +904,9 @@ code { font-size: 9.5pt; background: var(--paper-cool); color: var(--pink); padd
 <span class="out">5. 跑預覽/測試前必驗證當前分支,「功能消失」類問題</span>
 <span class="out">   第一動檢查分支位置</span>
 
+<span class="out">6. 絕不 commit 祕密(.env、API key、token、私鑰),</span>
+<span class="out">   commit 前主動掃描;誤推先 rotate 再清歷史</span>
+
 <span class="out">完整規則參見 docs/git-hygiene-rules.md</span></div>
 
 <h3>應用場景對照表</h3>
@@ -867,6 +918,8 @@ code { font-size: 9.5pt; background: var(--paper-cool); color: var(--pink); padd
     <tr><td>兩條獨立工作線並行</td><td class="lbl">A4, B4</td><td>開 worktree</td></tr>
     <tr><td>「為什麼新功能消失了」</td><td class="lbl">A5, B3</td><td>第一動檢查分支位置</td></tr>
     <tr><td>terminal 沒顯示分支</td><td class="lbl">C2</td><td>設定 prompt(治本)</td></tr>
+    <tr><td>怕把祕密 commit 上去</td><td class="lbl">🔐 A, B</td><td>.gitignore + 掃描,specific filenames</td></tr>
+    <tr><td>不小心把 key 推上 public</td><td class="lbl">🔐 C</td><td>先 rotate 作廢,再清歷史 force push</td></tr>
   </tbody>
 </table>
 <div class="callout teal">
@@ -878,7 +931,7 @@ code { font-size: 9.5pt; background: var(--paper-cool); color: var(--pink); padd
 <div class="module-divider m6">
   <div class="divider-tag">MODULE 06 · PRO TIPS</div>
   <div class="divider-num">06</div>
-  <div class="divider-title">15 個<br>實戰小技巧</div>
+  <div class="divider-title">16 個<br>實戰小技巧</div>
   <div class="divider-desc">前面五個模組打底完了。最後這個模組是你日常會反覆遇到的小情境——PR 開了之後還能加東西嗎?commit 訊息打錯怎麼改?手滑刪錯救得回嗎?分成三組:PR 生命週期、Commit 微操作、救命指令。</div>
 </div>
 
@@ -1083,6 +1136,22 @@ code { font-size: 9.5pt; background: var(--paper-cool); color: var(--pink); padd
   <div class="tip-note success">最大的 git 災難都不是某個指令造成的,而是「指令下完發現不對,然後慌張地下更多指令想修復」造成的。<strong>慌張的時候,最重要的指令是停下來。</strong>另外:如果是已經 push 出去的東西要撤銷,用 <code>git revert &lt;hash&gt;</code>(新增一個反向 commit,不改歷史),<strong>永遠不要用 <code>git push --force</code></strong> 去覆蓋公開歷史。</div>
 </div>
 
+<div class="tip-card emergency">
+  <div class="tip-num emergency">TIP 16 · 安全 ★</div>
+  <div class="tip-title">不小心把 key commit 上去了</div>
+  <p class="tip-q"><strong>情境:</strong>你發現 <code>.env</code> 或一把 API key 被 commit 了,甚至已經 push 上 public repo。</p>
+  <p class="tip-a"><strong>做法:</strong>記住——<strong>刪檔再 commit 沒用</strong>,key 永遠留在歷史,而且 public repo 幾秒內就被爬蟲掃走。三步,順序不能反:</p>
+  <div class="terminal"><span class="comment"># ① 第一要務:立刻作廢那把 key(rotate)——假設它已外洩</span>
+<span class="comment">#    到服務商後台 revoke、產生新的</span>
+
+<span class="comment"># ② 從 Git 歷史徹底清掉</span>
+<span class="prompt">$</span> <span class="cmd">git filter-repo --invert-paths --path .env</span>
+<span class="prompt">$</span> <span class="cmd">git push --force</span>
+
+<span class="comment"># ③ 把 .env 加進 .gitignore,根治</span></div>
+  <div class="tip-note warn">為什麼 rotate 排第一?因為祕密的損害在「被盜用」,不在「還在歷史裡」。你 force push 清歷史<strong>之前</strong>,對方的爬蟲可能早就抓走了——作廢 key 才是真正止血。詳見 Module 05 的「機敏資料」一章。</div>
+</div>
+
 <div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 06.4 · 速查表</div>
 <h1>指令速查表</h1>
 <p>把這頁折角或印出來放手邊。涵蓋整本書 90% 你會用到的指令。</p>
@@ -1117,6 +1186,7 @@ code { font-size: 9.5pt; background: var(--paper-cool); color: var(--pink); padd
     <tr><td>建立 worktree</td><td><code>git worktree add &lt;path&gt; &lt;branch&gt;</code></td></tr>
     <tr><td>建立 worktree + 新分支</td><td><code>git worktree add -b &lt;branch&gt; &lt;path&gt;</code></td></tr>
     <tr><td>列出 / 移除 worktree</td><td><code>git worktree list / remove &lt;path&gt;</code></td></tr>
+    <tr><td>把祕密從歷史徹底清掉</td><td><code>git filter-repo --invert-paths --path .env</code></td></tr>
   </tbody>
 </table>
 

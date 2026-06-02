@@ -1,7 +1,7 @@
 # 看得見的 Git：從零到實戰 · 完整手冊
 
 > 把抽象的版本控制，變成你可以理解、可以查閱、可以動手實踐的一份完整手冊。
-> 從基礎觀念到事件分析，從規則模板到 15 個實戰技巧，六個模組一次到位。
+> 從基礎觀念到事件分析，從規則模板到 16 個實戰技巧，六個模組一次到位。
 >
 > FOR · QING ｜ 2026 · COMPLETE EDITION
 
@@ -31,7 +31,7 @@
   - 05.1 第一層：強制規則（MUST）
   - 05.2 第二層：建議規則（SHOULD）
   - 05.3 第三層：自動化（AUTO）+ CLAUDE.md 模板
-- **Module 06 · 實戰小技巧** — 15 個 Pro Tips
+- **Module 06 · 實戰小技巧** — 16 個 Pro Tips
   - 06.1 PR 生命週期（5 個技巧）
   - 06.2 Commit 微操作（5 個技巧）
   - 06.3 救命指令（5 個技巧）
@@ -547,7 +547,7 @@ export PS1="\u@\h \w\$(parse_git_branch) $ "
 ```markdown
 ## Git 衛生規則（嚴格遵守）
 
-執行任何 Git 相關動作時，以下五條為強制規則：
+執行任何 Git 相關動作時，以下六條為強制規則：
 
 1. 切分支後，寫檔前先 `git branch --show-current` 驗證，
    不根據對話脈絡假設
@@ -564,6 +564,9 @@ export PS1="\u@\h \w\$(parse_git_branch) $ "
 5. 跑預覽/測試前必驗證當前分支，「功能消失」類問題
    第一動檢查分支位置
 
+6. 絕不 commit 祕密（.env、API key、token、私鑰），
+   commit 前主動掃描；誤推先 rotate 再清歷史
+
 完整規則參見 docs/git-hygiene-rules.md
 ```
 
@@ -576,12 +579,54 @@ export PS1="\u@\h \w\$(parse_git_branch) $ "
 | 兩條獨立工作線並行 | A4, B4 | 開 worktree |
 | 「為什麼新功能消失了」 | A5, B3 | 第一動檢查分支位置 |
 | terminal 沒顯示分支 | C2 | 設定 prompt（治本） |
+| 怕把祕密 commit 上去 | 🔐 A, B | .gitignore + 掃描，specific filenames |
+| 不小心把 key 推上 public | 🔐 C | 先 rotate 作廢，再清歷史 force push |
 
 > **結語**：你已經有資深工程師才有的「事後復盤」習慣——把單次經驗轉化成永久規則。這就是 OQ 哲學的本質：把程序疏忽從「會重複發生」變成「不可能再發生」。這份規則的所有條款，都對應到 2026-04-28 事件中**至少一個沒被擋下的失誤點**。
 
+## 05.4 機敏資料：什麼不能進 Git
+
+把 key 或祕密 commit 上 public repo，是用 AI 寫程式的人**最常見、後果最嚴重**的災難。這跟「操作對不對」無關，而是「會不會出大事」——獨立記住。
+
+### A · 永不 COMMIT 的東西
+
+- **API key / token**：OpenAI `sk-…`、GitHub `ghp_`/`gho_`、Google `AIza…`、Telegram bot token…
+- **環境變數檔**：`.env`、`.env.local`
+- **私鑰**：`id_rsa`、`*.pem`、`-----BEGIN PRIVATE KEY-----`
+- **含帳密的連線字串**：`postgres://user:pass@host/db`
+- **個資 / 本機資訊**：私人 email、電話、內網 IP、本機路徑
+- **工具本地設定**：`.claude/settings.local.json`、`.vscode/`
+
+### B · 預防：三道防線，擋在 commit 之前
+
+1. **`.gitignore` 先擋**：把上面那些列進去（清單見 RULE C1）。沒有 `.gitignore` 的 repo，遲早誤推。
+2. **specific filenames**：`git add <檔案>` 指定要加什麼，不要 `git add -A`（RULE A2）。
+3. **commit 前看一眼**：`git status` + `git diff --staged`。
+
+> 進階：用 `gitleaks` 或 `git-secrets` 設 pre-commit hook，自動掃描並攔截含祕密的 commit。
+
+> 💬 **對 AI 說**：「commit 前幫我掃一下，有沒有把 .env、key、token 之類的祕密加進去」
+
+### C · 萬一推上去了——刪檔不夠！
+
+把祕密刪掉再 commit **沒有用**：它永遠留在 Git 歷史裡，而且 public repo 幾秒內就被爬蟲掃走。正確處置三步，順序不能反：
+
+```bash
+# ① 第一要務：立刻把那把 key 作廢／重新產生（rotate）
+#    假設它已外洩——去服務商後台 revoke、產生新的
+
+# ② 從 Git 歷史徹底清掉（不只刪最新版）
+git filter-repo --invert-paths --path .env
+git push --force
+
+# ③ 假設已外洩：檢查有無被濫用、通知相關方
+```
+
+> **順序鐵則**：祕密的損害在「外洩」，不在「commit」。所以**第一步永遠是 rotate（作廢 key）**，清歷史只是第二步——你 force push 前，對方的爬蟲可能早就抓走了。
+
 ---
 
-# Module 06 · 實戰小技巧：15 個 Pro Tips
+# Module 06 · 實戰小技巧：16 個 Pro Tips
 
 > 前面五個模組打底完了。最後這個模組是你日常會反覆遇到的小情境——PR 開了之後還能加東西嗎？commit 訊息打錯怎麼改？手滑刪錯救得回嗎？分成三組：PR 生命週期、Commit 微操作、救命指令。
 
@@ -799,6 +844,24 @@ cp -r ../myapp ../myapp-backup-$(date +%Y%m%d-%H%M)
 
 > 最大的 git 災難都不是某個指令造成的，而是「指令下完發現不對，然後慌張地下更多指令想修復」造成的。**慌張的時候，最重要的指令是停下來。** 另外：如果是已經 push 出去的東西要撤銷，用 `git revert <hash>`（新增一個反向 commit，不改歷史），**永遠不要用 `git push --force`** 去覆蓋公開歷史。
 
+### TIP 16 · 🔐 安全：不小心把 key commit 上去了
+
+**情境：** 你發現 `.env` 或一把 API key 被 commit 了，甚至已經 push 上 public repo。
+**做法：** 記住——**刪檔再 commit 沒用**，key 永遠留在歷史，而且 public repo 幾秒內就被爬蟲掃走。三步，順序不能反：
+
+```bash
+# ① 第一要務：立刻作廢那把 key（rotate）——假設它已外洩
+#    到服務商後台 revoke、產生新的
+
+# ② 從 Git 歷史徹底清掉
+git filter-repo --invert-paths --path .env
+git push --force
+
+# ③ 把 .env 加進 .gitignore，根治
+```
+
+> 為什麼 rotate 排第一？因為祕密的損害在「被盜用」，不在「還在歷史裡」。你 force push 清歷史**之前**，對方的爬蟲可能早就抓走了——作廢 key 才是真正止血。詳見 Module 05 的「機敏資料」一章。
+
 ## 06.4 指令速查表
 
 | 想做的事 | 指令 |
@@ -831,6 +894,7 @@ cp -r ../myapp ../myapp-backup-$(date +%Y%m%d-%H%M)
 | 建立 worktree | `git worktree add <path> <branch>` |
 | 建立 worktree + 新分支 | `git worktree add -b <branch> <path>` |
 | 列出 / 移除 worktree | `git worktree list / remove <path>` |
+| 把祕密從歷史徹底清掉 | `git filter-repo --invert-paths --path .env` |
 
 ---
 
