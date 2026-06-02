@@ -189,6 +189,35 @@
   .caption.ok { border-left-color: var(--teal); }
   .caption.violet { border-left-color: var(--violet); }
 
+  /* ===== 對 AI 說(自然語言對照) ===== */
+  .say {
+    margin-top: 14px;
+    background: var(--teal-soft);
+    border: 1px solid rgba(42,139,111,0.28);
+    border-left: 3px solid var(--teal);
+    border-radius: 10px;
+    padding: 11px 14px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .say .ic { font-size: 15px; line-height: 1.5; flex-shrink: 0; }
+  .say .sb { flex: 1; }
+  .say .sl { font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--teal); display: block; margin-bottom: 4px; }
+  .say .q { font-size: 15.5px; color: var(--text); line-height: 1.65; }
+  .intro-note {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--teal);
+    border-radius: 10px;
+    padding: 13px 16px;
+    margin: 20px 0 0;
+    font-size: 13.5px;
+    color: var(--text-dim);
+    line-height: 1.65;
+  }
+  .intro-note b { color: var(--text); }
+
   /* ===== 控制列 ===== */
   .controls {
     display: flex;
@@ -425,6 +454,8 @@
       <a href="#s6"><span class="n">06</span> PR 生命週期</a>
       <a href="#s7"><span class="n">07</span> Reflog 救援</a>
     </nav>
+
+    <div class="intro-note">💬 每個動畫下面都附一句<b>「對 AI 說」</b>——同樣的操作,現在可以直接用講的請 AI(像 Claude Code)做。但<b>看得懂動畫裡的底層,你才驗證得了 AI 做的對不對</b>:它一樣會切錯分支、會多包檔案、會在衝突裡亂選。</div>
   </header>
 
   <!-- ============ 01 三區 ============ -->
@@ -448,6 +479,7 @@
         <span class="step-label" id="sl1"></span>
         <span class="dots" id="d1"></span>
       </div>
+      <div class="say"><span class="ic">💬</span><div class="sb"><span class="sl">對 AI 說</span><span class="q">「幫我把這次對 CLAUDE.md 的修改 commit,訊息寫『更新 CLAUDE.md』」</span></div></div>
     </div>
   </section>
 
@@ -471,6 +503,7 @@
         <span class="step-label" id="sl2"></span>
         <span class="dots" id="d2"></span>
       </div>
+      <div class="say"><span class="ic">💬</span><div class="sb"><span class="sl">對 AI 說</span><span class="q">「先拉一下遠端最新的,再把我的 commit 推上去」</span></div></div>
     </div>
   </section>
 
@@ -491,6 +524,7 @@
         <span class="step-label" id="sl3"></span>
         <span class="dots" id="d3"></span>
       </div>
+      <div class="say"><span class="ic">💬</span><div class="sb"><span class="sl">對 AI 說</span><span class="q">「pull 衝突了,README 第 2 行兩個版本都留,幫我解掉再 commit」</span></div></div>
     </div>
   </section>
 
@@ -514,6 +548,7 @@
         <span class="step-label" id="sl4"></span>
         <span class="dots" id="d4"></span>
       </div>
+      <div class="say"><span class="ic">💬</span><div class="sb"><span class="sl">對 AI 說</span><span class="q">「main 有新東西了,把我的草稿 rebase 到最新 main,記得 autostash」</span></div></div>
     </div>
   </section>
 
@@ -539,6 +574,7 @@
         <span class="step-label" id="sl5"></span>
         <span class="dots" id="d5"></span>
       </div>
+      <div class="say"><span class="ic">💬</span><div class="sb"><span class="sl">對 AI 說</span><span class="q">「我想同時比較 algo1 和 algo2,各開一個 worktree,不要一直切分支」</span></div></div>
     </div>
   </section>
 
@@ -559,6 +595,7 @@
         <span class="step-label" id="sl6"></span>
         <span class="dots" id="d6"></span>
       </div>
+      <div class="say"><span class="ic">💬</span><div class="sb"><span class="sl">對 AI 說</span><span class="q">「開一條 feat/login 分支,commit 推上去,再幫我開 PR」</span></div></div>
     </div>
   </section>
 
@@ -579,6 +616,7 @@
         <span class="step-label" id="sl7"></span>
         <span class="dots" id="d7"></span>
       </div>
+      <div class="say"><span class="ic">💬</span><div class="sb"><span class="sl">對 AI 說</span><span class="q">「我剛 reset 太多,重要功能的 commit 不見了,用 reflog 幫我找回來」</span></div></div>
     </div>
   </section>
 

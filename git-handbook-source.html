@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>Git 完整手冊</title>
+<style>
+@page {
+  size: A4;
+  margin: 22mm 18mm 24mm 18mm;
+  @bottom-left {
+    content: "Git 完整手冊";
+    font-family: "Noto Serif CJK TC", serif;
+    font-size: 9pt;
+    color: #888;
+  }
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 9pt;
+    color: #888;
+  }
+}
+@page :first { margin: 0; @bottom-left { content: ""; } @bottom-right { content: ""; } }
+@page cover { margin: 0; @bottom-left{content:""}; @bottom-right{content:""}; }
+.cover { page: cover; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-family: "Noto Serif CJK TC", "Noto Serif TC", serif; }
+body {
+  font-family: "Noto Serif CJK TC", "Noto Serif TC", serif;
+  font-size: 10.5pt; line-height: 1.75; color: #2a2438; background: #ffffff;
+}
+:root {
+  --ink: #2a2438; --ink-soft: #4a4458; --muted: #7a7488;
+  --line: #e2dde8; --line-strong: #c8c0d2;
+  --paper-warm: #faf7f2; --paper-cool: #f4f1ec;
+  --amber: #b87a1c; --amber-soft: #fdf3e0;
+  --teal: #2a8b6f; --teal-soft: #e0f2eb;
+  --rust: #b14a26; --rust-soft: #fbe8e0;
+  --violet: #6a4ea0; --violet-soft: #ede4f7;
+  --pink: #a04060;
+}
+code, pre, .mono { font-family: "DejaVu Sans Mono", "Courier New", monospace; }
+
+.cover {
+  width: 100%; height: 297mm; page-break-after: always;
+  background: linear-gradient(160deg, #f4f1ea 0%, #ece7db 60%, #e6e0d2 100%);
+  color: #2e2a22; padding: 50mm 25mm 25mm 25mm; position: relative;
+  display: flex; flex-direction: column;
+}
+.cover::before {
+  content: ''; position: absolute; top: 0; right: 0; width: 60%; height: 100%;
+  background: radial-gradient(circle at 80% 30%, rgba(176, 116, 16, 0.10), transparent 62%);
+}
+.cover-eyebrow {
+  font-family: "DejaVu Sans Mono", monospace; font-size: 11pt; letter-spacing: 0.3em;
+  text-transform: uppercase; color: #b07410; margin-bottom: 18mm; position: relative;
+}
+.cover-title {
+  font-size: 56pt; line-height: 1.0; font-weight: 400; margin-bottom: 12mm;
+  letter-spacing: -0.02em; position: relative;
+}
+.cover-title em { font-style: italic; color: #b07410; font-weight: 400; }
+.cover-subtitle {
+  font-size: 14pt; font-style: italic; line-height: 1.55; color: #544e42;
+  max-width: 130mm; margin-bottom: 30mm; position: relative;
+}
+.cover-modules {
+  position: relative; margin-top: auto; display: grid; grid-template-columns: 1fr 1fr;
+  gap: 4mm 8mm; font-family: "DejaVu Sans Mono", monospace; font-size: 9.5pt; color: #544e42;
+}
+.cover-modules .num { color: #b07410; margin-right: 8px; font-weight: 600; }
+.cover-meta {
+  position: relative; margin-top: 10mm; display: flex; justify-content: space-between;
+  font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; color: #8a8170;
+  letter-spacing: 0.1em; padding-top: 6mm; border-top: 1px solid rgba(60, 52, 40, 0.18);
+}
+
+.toc { page-break-after: always; padding-top: 5mm; }
+.toc-title { font-size: 30pt; font-weight: 600; margin-bottom: 14mm; color: var(--ink); letter-spacing: -0.01em; }
+.toc-title em { font-style: italic; color: var(--amber); }
+.toc-section { margin-bottom: 7mm; }
+.toc-mod-head {
+  display: flex; align-items: baseline; gap: 12pt;
+  border-bottom: 1.5px solid var(--ink); padding-bottom: 4pt; margin-bottom: 5pt;
+}
+.toc-mod-num { font-family: "DejaVu Sans Mono", monospace; font-size: 14pt; font-weight: 700; color: var(--amber); min-width: 30pt; }
+.toc-mod-title { font-size: 14pt; font-weight: 600; flex: 1; }
+.toc-mod-page { font-family: "DejaVu Sans Mono", monospace; font-size: 11pt; color: var(--muted); }
+.toc-chapters { padding-left: 30pt; list-style: none; }
+.toc-chapters li { display: flex; align-items: baseline; gap: 8pt; font-size: 10pt; color: var(--ink-soft); padding: 2pt 0; }
+.toc-chapters .ch-num { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; color: var(--muted); min-width: 32pt; }
+.toc-chapters .ch-title { flex: 1; }
+.toc-chapters .ch-page { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; color: var(--muted); }
+
+.module-divider {
+  page-break-before: always; page-break-after: always; height: 250mm;
+  display: flex; flex-direction: column; justify-content: center; padding: 0 10mm; position: relative;
+}
+.module-divider::before { content: ''; position: absolute; left: 0; top: 80mm; width: 80mm; height: 0.5mm; }
+.module-divider.m1::before { background: var(--teal); }
+.module-divider.m2::before { background: var(--amber); }
+.module-divider.m3::before { background: var(--violet); }
+.module-divider.m4::before { background: var(--pink); }
+.module-divider.m5::before { background: var(--rust); }
+.module-divider.m6::before { background: var(--amber); }
+.divider-tag { font-family: "DejaVu Sans Mono", monospace; font-size: 10pt; letter-spacing: 0.3em; color: var(--muted); margin-bottom: 8mm; }
+.divider-num { font-size: 96pt; font-style: italic; font-weight: 400; line-height: 1; color: var(--amber); margin-bottom: 6mm; }
+.module-divider.m1 .divider-num { color: var(--teal); }
+.module-divider.m2 .divider-num { color: var(--amber); }
+.module-divider.m3 .divider-num { color: var(--violet); }
+.module-divider.m4 .divider-num { color: var(--pink); }
+.module-divider.m5 .divider-num { color: var(--rust); }
+.module-divider.m6 .divider-num { color: var(--amber); }
+.divider-title { font-size: 32pt; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6mm; line-height: 1.15; }
+.divider-desc { font-size: 12pt; font-style: italic; color: var(--ink-soft); max-width: 130mm; line-height: 1.6; }
+
+.content { padding-top: 2mm; }
+h1 { font-size: 22pt; font-weight: 600; margin: 0 0 4mm; letter-spacing: -0.01em; page-break-after: avoid; }
+h2 { font-size: 16pt; font-weight: 600; margin: 8mm 0 3mm; letter-spacing: -0.005em; color: var(--ink); page-break-after: avoid; }
+h3 { font-size: 12.5pt; font-weight: 600; margin: 6mm 0 2.5mm; color: var(--ink); page-break-after: avoid; }
+h4 { font-size: 11pt; font-weight: 600; margin: 4mm 0 1.5mm; color: var(--amber); page-break-after: avoid; }
+p { margin: 0 0 3mm; text-align: justify; }
+p strong { color: var(--amber); font-weight: 600; }
+.chapter-tag { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; margin-bottom: 2mm; }
+ul, ol { padding-left: 6mm; margin: 2mm 0 4mm; }
+li { margin-bottom: 1mm; line-height: 1.7; }
+code { font-size: 9.5pt; background: var(--paper-cool); color: var(--pink); padding: 1pt 4pt; border-radius: 2pt; border: 0.3pt solid var(--line); }
+
+.callout { background: var(--amber-soft); border-left: 3pt solid var(--amber); padding: 4mm 6mm; margin: 4mm 0; border-radius: 0 2pt 2pt 0; page-break-inside: avoid; }
+.callout.warn { background: var(--rust-soft); border-left-color: var(--rust); }
+.callout.teal { background: var(--teal-soft); border-left-color: var(--teal); }
+.callout.violet { background: var(--violet-soft); border-left-color: var(--violet); }
+.callout p { margin: 0; }
+.callout p strong { color: var(--ink); }
+
+.say { background: var(--teal-soft); border-left: 3pt solid var(--teal); border-radius: 0 2pt 2pt 0; padding: 3mm 5mm; margin: 3mm 0; page-break-inside: avoid; }
+.say .say-label { font-family: "DejaVu Sans Mono", monospace; font-size: 8pt; letter-spacing: 0.18em; text-transform: uppercase; color: var(--teal); margin-bottom: 1mm; display: block; }
+.say .say-q { font-size: 10.5pt; color: var(--ink); line-height: 1.6; }
+
+.terminal {
+  background: #2a2438; color: #e0d8ec; border-radius: 4pt; padding: 4mm 5mm; margin: 3mm 0;
+  font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; line-height: 1.7;
+  page-break-inside: avoid; overflow: hidden; white-space: pre-wrap; word-break: break-all;
+}
+.terminal .prompt { color: #5cc9a8; }
+.terminal .cmd { color: #e8a09e; }
+.terminal .comment { color: #9a8db0; font-style: italic; }
+.terminal .out { color: #cdbfa8; }
+.terminal .hl { color: #e8a33d; font-weight: 600; }
+.terminal .v { color: #a78bd9; }
+
+.rule-card { background: var(--paper-warm); border-left: 3pt solid var(--rust); padding: 4mm 6mm; margin: 3mm 0; border-radius: 0 3pt 3pt 0; page-break-inside: avoid; }
+.rule-card.must { border-left-color: var(--rust); }
+.rule-card.should { border-left-color: var(--amber); }
+.rule-card.auto { border-left-color: var(--teal); }
+.rule-id { display: inline-block; font-family: "DejaVu Sans Mono", monospace; font-size: 8pt; background: white; padding: 1pt 6pt; border-radius: 2pt; letter-spacing: 0.18em; color: var(--rust); margin-bottom: 2mm; border: 0.5pt solid var(--rust-soft); }
+.rule-card.should .rule-id { color: var(--amber); border-color: var(--amber-soft); }
+.rule-card.auto .rule-id { color: var(--teal); border-color: var(--teal-soft); }
+.rule-title { font-size: 12pt; font-weight: 600; margin-bottom: 2mm; }
+.rule-body { font-size: 10pt; line-height: 1.7; color: var(--ink-soft); }
+
+.tip-card { background: var(--paper-warm); border: 0.5pt solid var(--line); border-left: 3pt solid var(--amber); border-radius: 0 3pt 3pt 0; padding: 4mm 6mm; margin: 3mm 0; page-break-inside: avoid; }
+.tip-card.emergency { border-left-color: var(--rust); background: linear-gradient(to right, var(--rust-soft) 0%, var(--paper-warm) 30%); }
+.tip-num { display: inline-block; font-family: "DejaVu Sans Mono", monospace; font-size: 8pt; letter-spacing: 0.18em; color: var(--amber); margin-bottom: 2mm; background: white; padding: 1pt 6pt; border-radius: 2pt; border: 0.5pt solid var(--amber-soft); }
+.tip-num.emergency { color: var(--rust); border-color: var(--rust-soft); }
+.tip-title { font-size: 12.5pt; font-weight: 600; margin-bottom: 2mm; line-height: 1.3; }
+.tip-q { font-size: 9.5pt; color: var(--muted); margin-bottom: 1.5mm; }
+.tip-q strong { color: var(--ink-soft); }
+.tip-a { font-size: 10pt; margin-bottom: 2mm; }
+.tip-a strong { color: var(--amber); }
+.tip-note { background: white; padding: 3mm 4mm; border-radius: 3pt; font-size: 9.5pt; line-height: 1.65; color: var(--ink-soft); border-left: 2pt solid var(--violet); margin-top: 2mm; }
+.tip-note.warn { border-left-color: var(--rust); background: var(--rust-soft); }
+.tip-note.success { border-left-color: var(--teal); background: var(--teal-soft); }
+
+.three-areas-diagram { display: flex; gap: 4mm; margin: 4mm 0; page-break-inside: avoid; }
+.area-box { flex: 1; background: var(--paper-warm); border: 0.5pt solid var(--line); border-radius: 4pt; padding: 3mm 4mm; position: relative; }
+.area-box.violet { border-top: 2pt solid var(--violet); }
+.area-box.amber { border-top: 2pt solid var(--amber); }
+.area-box.teal { border-top: 2pt solid var(--teal); }
+.area-box-tag { font-family: "DejaVu Sans Mono", monospace; font-size: 7.5pt; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-bottom: 1mm; }
+.area-box-title { font-size: 11pt; font-weight: 600; margin-bottom: 1.5mm; }
+.area-box-desc { font-size: 9pt; color: var(--ink-soft); line-height: 1.5; }
+.flow-arrow { text-align: center; font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; color: var(--muted); margin: 2mm 0; }
+.flow-arrow .cmd-label { display: inline-block; background: var(--paper-cool); padding: 1pt 6pt; border-radius: 2pt; color: var(--pink); font-weight: 600; }
+
+.compare-table { width: 100%; border-collapse: collapse; margin: 3mm 0; font-size: 9.5pt; page-break-inside: avoid; }
+.compare-table th, .compare-table td { padding: 2.5mm 3mm; text-align: left; border-bottom: 0.5pt solid var(--line); }
+.compare-table th { background: var(--paper-cool); font-weight: 600; font-size: 9pt; color: var(--ink); letter-spacing: 0.05em; }
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table .bad { color: var(--rust); }
+.compare-table .good { color: var(--teal); }
+.compare-table .lbl { color: var(--muted); font-family: "DejaVu Sans Mono", monospace; font-size: 8.5pt; letter-spacing: 0.05em; }
+
+.timeline { margin: 3mm 0; list-style: none; padding: 0; }
+.timeline li { display: grid; grid-template-columns: 50pt 24pt 1fr; gap: 4mm; padding: 2.5mm 0; border-bottom: 0.5pt solid var(--line); align-items: flex-start; page-break-inside: avoid; }
+.timeline li:last-child { border-bottom: none; }
+.tl-num { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; color: var(--muted); letter-spacing: 0.15em; }
+.tl-mark { width: 18pt; height: 18pt; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10pt; font-weight: 700; flex-shrink: 0; }
+.tl-mark.ok { background: var(--teal-soft); color: var(--teal); }
+.tl-mark.bad { background: var(--rust-soft); color: var(--rust); }
+.tl-mark.warn { background: var(--amber-soft); color: var(--amber); }
+.tl-mark.dot { background: var(--paper-cool); color: var(--muted); }
+.tl-body { font-size: 10pt; line-height: 1.65; color: var(--ink-soft); }
+.tl-body strong { color: var(--ink); }
+
+.intro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 4mm; margin: 3mm 0; page-break-inside: avoid; }
+.intro-card { background: var(--paper-warm); border: 0.5pt solid var(--line); border-radius: 3pt; padding: 3mm 4mm; }
+.intro-card .num { font-style: italic; font-size: 28pt; font-weight: 400; color: var(--amber); line-height: 1; margin-bottom: 1mm; }
+.intro-card .t { font-size: 11pt; font-weight: 600; margin-bottom: 1mm; color: var(--ink); }
+.intro-card .d { font-size: 9.5pt; color: var(--ink-soft); line-height: 1.55; }
+
+.qref { width: 100%; border-collapse: collapse; margin: 3mm 0; font-size: 9pt; }
+.qref th, .qref td { padding: 2mm 3mm; border-bottom: 0.3pt solid var(--line); text-align: left; }
+.qref th { background: var(--paper-cool); font-weight: 600; font-size: 8.5pt; color: var(--ink); letter-spacing: 0.05em; }
+.qref td:first-child { color: var(--ink-soft); width: 50%; }
+.qref td:last-child code { font-size: 9pt; }
+
+.appendix-divider { page-break-before: always; text-align: center; padding: 80mm 10mm 0; }
+.appendix-divider .tag { font-family: "DejaVu Sans Mono", monospace; font-size: 10pt; letter-spacing: 0.3em; color: var(--muted); margin-bottom: 8mm; }
+.appendix-divider .title { font-size: 36pt; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 8mm; }
+.appendix-divider .desc { font-size: 12pt; font-style: italic; color: var(--ink-soft); max-width: 130mm; margin: 0 auto; line-height: 1.6; }
+.next-step-box { background: var(--violet-soft); border: 0.5pt solid var(--violet); border-radius: 4pt; padding: 5mm 6mm; margin: 4mm 0; page-break-inside: avoid; }
+.next-step-box h4 { color: var(--violet); font-size: 11pt; margin: 0 0 2mm; }
+.next-step-box p { font-size: 10pt; margin-bottom: 2mm; }
+.next-step-box p:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-eyebrow">A COMPLETE HANDBOOK · 完整版手冊</div>
+  <div class="cover-title">看得見的 <em>Git</em><br>從零到實戰</div>
+  <div class="cover-subtitle">把抽象的版本控制,變成你可以理解、可以查閱、可以動手實踐的一份完整手冊。從基礎觀念到事件分析,從規則模板到 15 個實戰技巧,六個模組一次到位。</div>
+  <div class="cover-modules">
+    <div><span class="num">01</span>看得見的 Git</div>
+    <div><span class="num">02</span>本機 × 雲端 同步</div>
+    <div><span class="num">03</span>Worktree 並行</div>
+    <div><span class="num">04</span>分支事件分析</div>
+    <div><span class="num">05</span>Git 衛生規則</div>
+    <div><span class="num">06</span>15 個 Pro Tips</div>
+  </div>
+  <div class="cover-meta">
+    <span>A COMPLETE EDITION</span>
+    <span>2026</span>
+  </div>
+</div>
+
+<div class="toc">
+  <div class="toc-title">目 <em>錄</em></div>
+
+  <div class="toc-section">
+    <div class="toc-mod-head"><div class="toc-mod-num">01</div><div class="toc-mod-title">看得見的 Git · 基礎篇</div><div class="toc-mod-page">P. 005</div></div>
+    <ul class="toc-chapters">
+      <li><span class="ch-num">01.1</span><span class="ch-title">為什麼需要 Git</span><span class="ch-page">005</span></li>
+      <li><span class="ch-num">01.2</span><span class="ch-title">三個工作區(三區模型)</span><span class="ch-page">006</span></li>
+      <li><span class="ch-num">01.3</span><span class="ch-title">Commit:不是備份,是快照</span><span class="ch-page">008</span></li>
+      <li><span class="ch-num">01.4</span><span class="ch-title">分支與合併</span><span class="ch-page">009</span></li>
+    </ul>
+  </div>
+
+  <div class="toc-section">
+    <div class="toc-mod-head"><div class="toc-mod-num">02</div><div class="toc-mod-title">本機 × 雲端 怎麼同步 · GitHub 篇</div><div class="toc-mod-page">P. 011</div></div>
+    <ul class="toc-chapters">
+      <li><span class="ch-num">02.1</span><span class="ch-title">兩個世界,各有完整歷史</span><span class="ch-page">011</span></li>
+      <li><span class="ch-num">02.2</span><span class="ch-title">Push 與 Pull</span><span class="ch-page">012</span></li>
+      <li><span class="ch-num">02.3</span><span class="ch-title">衝突(Conflict)</span><span class="ch-page">013</span></li>
+      <li><span class="ch-num">02.4</span><span class="ch-title">Fork 與 Pull Request</span><span class="ch-page">014</span></li>
+      <li><span class="ch-num">02.5</span><span class="ch-title">Rebase 與同步:把草稿接到最新版上</span><span class="ch-page">015</span></li>
+      <li><span class="ch-num">02.6</span><span class="ch-title">每日實戰節奏</span><span class="ch-page">017</span></li>
+    </ul>
+  </div>
+
+  <div class="toc-section">
+    <div class="toc-mod-head"><div class="toc-mod-num">03</div><div class="toc-mod-title">同一個 repo 多個工作目錄 · Worktree 篇</div><div class="toc-mod-page">P. 019</div></div>
+    <ul class="toc-chapters">
+      <li><span class="ch-num">03.1</span><span class="ch-title">痛點:WIP 飄移</span><span class="ch-page">019</span></li>
+      <li><span class="ch-num">03.2</span><span class="ch-title">關鍵指令 + 白話操作流程</span><span class="ch-page">020</span></li>
+      <li><span class="ch-num">03.3</span><span class="ch-title">三種實戰場景</span><span class="ch-page">022</span></li>
+    </ul>
+  </div>
+
+  <div class="toc-section">
+    <div class="toc-mod-head"><div class="toc-mod-num">04</div><div class="toc-mod-title">2026-04-28 分支事件 · 事件分析</div><div class="toc-mod-page">P. 024</div></div>
+    <ul class="toc-chapters">
+      <li><span class="ch-num">04.1</span><span class="ch-title">事件背景</span><span class="ch-page">024</span></li>
+      <li><span class="ch-num">04.2</span><span class="ch-title">完整時間線(13 步)</span><span class="ch-page">025</span></li>
+      <li><span class="ch-num">04.3</span><span class="ch-title">根因分析:WIP 飄移 + 未驗證分支</span><span class="ch-page">027</span></li>
+    </ul>
+  </div>
+
+  <div class="toc-section">
+    <div class="toc-mod-head"><div class="toc-mod-num">05</div><div class="toc-mod-title">Git 衛生規則 · 規則模板</div><div class="toc-mod-page">P. 029</div></div>
+    <ul class="toc-chapters">
+      <li><span class="ch-num">05.1</span><span class="ch-title">第一層:強制規則(MUST)</span><span class="ch-page">029</span></li>
+      <li><span class="ch-num">05.2</span><span class="ch-title">第二層:建議規則(SHOULD)</span><span class="ch-page">031</span></li>
+      <li><span class="ch-num">05.3</span><span class="ch-title">第三層:自動化(AUTO)+ CLAUDE.md 模板</span><span class="ch-page">032</span></li>
+    </ul>
+  </div>
+
+  <div class="toc-section">
+    <div class="toc-mod-head"><div class="toc-mod-num">06</div><div class="toc-mod-title">15 個 Pro Tips · 實戰小技巧</div><div class="toc-mod-page">P. 034</div></div>
+    <ul class="toc-chapters">
+      <li><span class="ch-num">06.1</span><span class="ch-title">PR 生命週期(5 個技巧)</span><span class="ch-page">034</span></li>
+      <li><span class="ch-num">06.2</span><span class="ch-title">Commit 微操作(5 個技巧)</span><span class="ch-page">036</span></li>
+      <li><span class="ch-num">06.3</span><span class="ch-title">救命指令(5 個技巧)</span><span class="ch-page">038</span></li>
+      <li><span class="ch-num">06.4</span><span class="ch-title">速查表</span><span class="ch-page">040</span></li>
+    </ul>
+  </div>
+
+  <div class="toc-section">
+    <div class="toc-mod-head"><div class="toc-mod-num">附</div><div class="toc-mod-title">附錄:下一步</div><div class="toc-mod-page">P. 041</div></div>
+  </div>
+</div>
+
+<div class="module-divider m1">
+  <div class="divider-tag">MODULE 01 · BASICS</div>
+  <div class="divider-num">01</div>
+  <div class="divider-title">看得見的<br>Git</div>
+  <div class="divider-desc">三區模型、commit 是什麼、分支、合併。把抽象的版本控制變成你能想像的具體流程。這是後面所有模組的基礎。</div>
+</div>
+
+<div class="content">
+
+<div class="chapter-tag">CHAPTER 01.1 · 為什麼需要 Git</div>
+<h1>為什麼需要 Git?</h1>
+<p>想像你正在寫一份重要的報告。很多人的做法是:<code>報告.docx</code> → <code>報告_修訂版.docx</code> → <code>報告_final.docx</code> → <code>報告_真的最終版.docx</code> → <code>報告_最終版_這次真的.docx</code>。</p>
+<p>這個方式有幾個根本問題:不知道誰改了什麼、怕覆蓋別人的改動、回不去舊版本、人越多版本越亂、沒辦法同時工作。<strong>Git 解決的就是這件事</strong>——而且做得遠遠更好。它會幫你自動保存「每一次有意義的進度」,可以隨時回到任何一個過去的版本,甚至開出「平行世界」去試不同的做法。</p>
+
+<div class="intro-grid">
+  <div class="intro-card"><div class="num">01</div><div class="t">時光機</div><div class="d">隨時回到任何一個過去的版本,不怕改壞</div></div>
+  <div class="intro-card"><div class="num">02</div><div class="t">平行世界</div><div class="d">開「分支」去試不同做法,互不干擾</div></div>
+  <div class="intro-card"><div class="num">03</div><div class="t">救命繩</div><div class="d">就算刪錯、改壞,幾乎都救得回來</div></div>
+  <div class="intro-card"><div class="num">04</div><div class="t">協作</div><div class="d">多人(或多 agent)同時改不會撞</div></div>
+</div>
+
+<div class="callout teal">
+<p><strong>Git 和 GitHub 的差別</strong>:Git 是裝在你電腦裡的「修改記錄本」軟體,完全離線可用;GitHub 是放在網路上、所有人共用的「雲端修改記錄本」。一句話記住——<strong>Git 是引擎,GitHub 是搭載引擎的車</strong>。類似 GitHub 的平台還有 GitLab、Bitbucket,底層都用 Git。</p>
+</div>
+
+<div class="callout violet">
+<p><strong>用自然語言操作 Git</strong>:現在這些操作大多可以「用講的」——直接請 AI(像 Claude Code)幫你 commit、push、解衝突、開 worktree。本手冊在關鍵操作旁標了「對 AI 說」的講法,你可以對照著看。但要記住:<strong>AI 一樣會切錯分支、會多包檔案、會在衝突裡亂選。看得懂底層,你才驗證得了它做的對不對</strong>——這正是這本手冊存在的理由。</p>
+</div>
+
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 01.2 · 三區模型</div>
+<h1>三個工作區</h1>
+<p>Git 有一個讓無數人困惑的設計:<strong>你的檔案同時存在於三個地方</strong>。搞懂這張圖,Git 就會了一半。</p>
+<p>用「寄包裹」來比喻:<code>工作目錄</code>是書桌、<code>暫存區</code>是打包箱、<code>版本庫</code>是郵局紀錄。檔案從書桌進打包箱(用 <code>git add</code>),再從打包箱寄出(用 <code>git commit</code>)。</p>
+
+<div class="three-areas-diagram">
+  <div class="area-box violet"><div class="area-box-tag">WORKING DIRECTORY</div><div class="area-box-title">工作目錄</div><div class="area-box-desc">你正在編輯的實際檔案。Git 看得到,但還沒打包。</div></div>
+  <div class="area-box amber"><div class="area-box-tag">STAGING AREA</div><div class="area-box-title">暫存區</div><div class="area-box-desc">「準備打包」的檔案清單。你決定這批要寄出。</div></div>
+  <div class="area-box teal"><div class="area-box-tag">REPOSITORY</div><div class="area-box-title">版本庫</div><div class="area-box-desc">已建立的所有快照,永久保存。</div></div>
+</div>
+
+<div class="flow-arrow">Working <span class="cmd-label">git add</span> → Staging <span class="cmd-label">git commit</span> → Repository</div>
+
+<h3>常用指令</h3>
+<div class="terminal"><span class="prompt">$</span> <span class="cmd">git status</span>                    <span class="comment"># 看現在三區各自有什麼</span>
+<span class="prompt">$</span> <span class="cmd">git add &lt;file&gt;</span>                <span class="comment"># 把檔案放進暫存區</span>
+<span class="prompt">$</span> <span class="cmd">git add .</span>                       <span class="comment"># 把所有變更加進去</span>
+<span class="prompt">$</span> <span class="cmd">git commit -m "..."</span>           <span class="comment"># 從暫存區建立快照</span>
+<span class="prompt">$</span> <span class="cmd">git log --oneline</span>              <span class="comment"># 看歷史</span></div>
+<div class="say"><span class="say-label">對 AI 說</span><span class="say-q">「幫我把這次對 CLAUDE.md 的修改 commit,訊息寫『更新 CLAUDE.md』」</span></div>
+
+<div class="callout">
+<p><strong>為什麼要有中間的「暫存區」?</strong>這讓你可以精準控制「這一次要打包哪些檔案」。比如同時改了 5 個檔案,但只想把其中 2 個合在一起 commit,就靠暫存區來選。<strong>這個設計也是 2026-04-28 事件能夠脫險的關鍵</strong>——當時用了 specific filenames 而不是 add 全部,才沒把學科 WIP 誤帶進術科分支。</p>
+</div>
+
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 01.3 · Commit</div>
+<h1>Commit — 不是備份,是快照</h1>
+<p>很多人以為 commit 是「保存檔案」。其實更精準的說法是:<strong>commit 是整個專案在某個時刻的完整快照</strong>。就像把書桌拍一張照,不只記錄某個檔案,而是把「此刻所有檔案的樣子」一次全部留存。</p>
+
+<p>跟一般的 Ctrl+S 存檔最大的不同是:存檔會覆蓋舊版、回不去、只記錄最新狀態;而 commit <strong>不覆蓋舊版,每個快照都永遠保留、隨時回得去</strong>,還記錄了作者、時間(精確到秒)、說明文字。</p>
+
+<table class="compare-table">
+  <tr><td class="lbl">HASH</td><td>獨一無二的識別碼,例如 <code>a7e9c04</code>(只看前 7 碼就夠用)</td></tr>
+  <tr><td class="lbl">AUTHOR</td><td>誰做的</td></tr>
+  <tr><td class="lbl">DATE</td><td>什麼時候做的</td></tr>
+  <tr><td class="lbl">MESSAGE</td><td>你寫的訊息,未來回頭看就靠它分辨</td></tr>
+  <tr><td class="lbl">SNAPSHOT</td><td>所有檔案此刻的完整樣子</td></tr>
+  <tr><td class="lbl">PARENT</td><td>指向上一個 commit,像單向鏈條</td></tr>
+</table>
+
+<div class="callout">
+<p><strong>好的 commit 訊息長什麼樣?</strong>原則是「讓六個月後的自己看一眼就知道這次做了什麼」。好的例子:「完成第三章初稿,新增結論段落」、「修正摘要中的錯誤引用格式」。壞的例子:「update」、「fix」、「改了一些東西」。</p>
+</div>
+
+<h3>HEAD 是什麼?</h3>
+<p>HEAD 是「你現在站在哪裡」的指標。通常它指著某個分支的最新 commit。<strong>但這個「站在哪裡」是事實問題,不是推論問題</strong>——任何時候都可以用 <code>git branch --show-current</code> 確認。這是 Module 04 事件分析會反覆出現的關鍵指令。</p>
+
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 01.4 · 分支與合併</div>
+<h1>分支與合併</h1>
+<p>分支是 Git 最強大的功能之一。它讓「試錯」變得完全無風險——開一個平行世界去試,好就保留、不好就丟掉,原本完全不動。</p>
+<p>核心心法只有一條:<strong>永遠不要直接在 Main(主線)上工作</strong>。Main 代表團隊「目前確認過最正確的版本」。所有改動都先開分支、在草稿區做,完成後再合回去。就像不要在正式合約上直接塗改——永遠先在草稿紙上寫,確認後才謄寫進去。</p>
+
+<h3>常用指令</h3>
+<div class="terminal"><span class="prompt">$</span> <span class="cmd">git branch</span>                              <span class="comment"># 看目前有哪些分支</span>
+<span class="prompt">$</span> <span class="cmd">git checkout -b feature/login</span>          <span class="comment"># 建立並切換到新分支</span>
+<span class="prompt">$</span> <span class="cmd">git checkout main</span>                       <span class="comment"># 切回主分支</span>
+<span class="prompt">$</span> <span class="cmd">git merge feature/login</span>                 <span class="comment"># 把分支合進當前分支</span>
+<span class="prompt">$</span> <span class="cmd">git branch --show-current</span>               <span class="comment"># 顯示「現在站在哪個分支」</span></div>
+
+<h3>分支命名慣例</h3>
+<ul>
+  <li><code>feature/xxx</code> — 新功能,例如 <code>feature/login</code></li>
+  <li><code>fix/xxx</code> — 修 bug,例如 <code>fix/memory-leak</code></li>
+  <li><code>experiment/xxx</code> — 實驗性嘗試</li>
+  <li><code>docs/xxx</code> — 只改文件</li>
+</ul>
+
+<h3>合併的兩種情況</h3>
+<div class="intro-grid">
+  <div class="intro-card"><div class="num" style="color: var(--teal);">A</div><div class="t">Fast-forward(快轉)</div><div class="d">主分支從 feature 分岔後沒有新 commit,Git 直接把指標往前推。乾淨俐落,沒有衝突。</div></div>
+  <div class="intro-card"><div class="num" style="color: var(--rust);">B</div><div class="t">3-way Merge(三方合併)</div><div class="d">兩條線都有新進度。如果改到同一行,會出現「衝突」,需要手動裁決。</div></div>
+</div>
+
+</div>
+
+<div class="module-divider m2">
+  <div class="divider-tag">MODULE 02 · GITHUB</div>
+  <div class="divider-num">02</div>
+  <div class="divider-title">本機 × 雲端<br>怎麼同步</div>
+  <div class="divider-desc">第一個模組教完了本機的 Git。現在加上 GitHub——這個世界上很少有事情比「兩個地方的檔案怎麼對齊」更容易搞混。</div>
+</div>
+
+<div class="content">
+
+<div class="chapter-tag">CHAPTER 02.1 · 心智模型</div>
+<h1>兩個世界,各有完整歷史</h1>
+<p>本機的 <code>.git/</code> 和 GitHub 上的遠端倉庫,<strong>都是完整的 Git 倉庫</strong>——都有完整歷史、都能獨立運作。它們只是透過 push 和 pull 兩個動詞保持同步。</p>
+<p>這跟 Google Drive 很不一樣:Drive 是「真相在雲端、本機只有檔案」;Git 是「兩邊都有一份真相」。GitHub 掛掉時,你的所有歷史都還在本機。</p>
+<div class="callout violet">
+<p><strong>最重要的觀念:Push 之前,只有你自己看得到。</strong>所有的 stage、commit,都只在你自己的電腦上。push 之後才上傳到 GitHub,其他人才看得到。換句話說——<strong>push 之前,你隨時可以反悔、修改、重來;push 是從「草稿」到「公開」的那一道門。</strong></p>
+</div>
+
+<div class="intro-grid">
+  <div class="intro-card"><div class="num">①</div><div class="t">Push</div><div class="d">把本機有、GitHub 還沒有的 commits 送上去</div></div>
+  <div class="intro-card"><div class="num">②</div><div class="t">Pull</div><div class="d">把 GitHub 有、本機還沒有的 commits 抓下來</div></div>
+  <div class="intro-card"><div class="num">③</div><div class="t">衝突</div><div class="d">兩邊都改了同一處,Git 請你裁決</div></div>
+  <div class="intro-card"><div class="num">④</div><div class="t">PR</div><div class="d">「我改好了,請看看能不能合進主線」</div></div>
+</div>
+
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 02.2 · Push 與 Pull</div>
+<h1>Push 與 Pull</h1>
+<p>幾個核心動詞。<code>origin</code> 是你給遠端取的暱稱,預設就叫 origin。</p>
+<div class="terminal"><span class="prompt">$</span> <span class="cmd">git clone &lt;url&gt;</span>                <span class="comment"># 從 GitHub 抓完整專案下來(第一次)</span>
+<span class="prompt">$</span> <span class="cmd">git push origin main</span>           <span class="comment"># 把本機 commits 推上去</span>
+<span class="prompt">$</span> <span class="cmd">git pull origin main</span>           <span class="comment"># 把遠端的拉下來並合併</span>
+<span class="prompt">$</span> <span class="cmd">git fetch origin</span>               <span class="comment"># 只下載、不合併(先看看有沒有新東西)</span></div>
+<div class="say"><span class="say-label">對 AI 說</span><span class="say-q">「先拉一下遠端最新的,再把我的 commit 推上去」</span></div>
+
+<p><code>fetch</code>(查看更新)和 <code>pull</code>(拉下來)的差別常被搞混:<strong>fetch 只是去 GitHub 看有沒有新東西、把它下載到本機,但不動你的工作目錄;pull 則是下載完直接合併進來。</strong>想先看看別人改了什麼再決定,就用 fetch;確定要同步,就用 pull。</p>
+
+<h3>為什麼 push 會被拒絕?</h3>
+<p>因為「遠端比本機新」——有人(可能是隊友、或是你在別台電腦的自己)搶先 push 了東西。Git 不會讓你直接覆蓋別人的工作,你必須先 pull 把別人的變更合進本機,再 push。下一節的衝突就是從這裡開始。</p>
+
+<div class="callout warn">
+<p>幾個你一定要注意的事:① <strong>push 之前必須先 commit</strong>——push 只處理已經 commit 的東西。② <strong>pull 之前最好先 commit 或 stash</strong>——避免工作目錄的改動被覆蓋。③ <strong>習慣每天開工先 pull</strong>——避免下午發現隊友早上改了同個檔案。</p>
+</div>
+
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 02.3 · 衝突</div>
+<h1>衝突(Conflict)</h1>
+<p>衝突是 Git 最讓人緊張的時刻,但它其實很單純:<strong>你和遠端在同一個檔案的同一行都做了改動</strong>,Git 不知道該聽誰的,所以停下來請你裁決。</p>
+<div class="callout">
+<p><strong>衝突不是錯誤,是資訊。</strong>它代表「兩個人改了同一個地方」,這不是誰的錯,是 Git 在告訴你「需要人工判斷」。解衝突的第一步,其實是先跟改同一處的人溝通,而不是直接覆蓋別人的改動。</p>
+</div>
+
+<h3>衝突標記長什麼樣</h3>
+<p>Git 會在檔案裡插入特殊文字標記:</p>
+<div class="terminal"><span class="hl">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
+<span class="v">這是你本機的版本</span>
+<span class="hl">=======</span>
+<span class="out" style="color: #5cc9a8;">這是遠端(或要合併進來的分支)的版本</span>
+<span class="hl">&gt;&gt;&gt;&gt;&gt;&gt;&gt; origin/main</span></div>
+
+<p>你要做的事就三步:</p>
+<ul>
+  <li><strong>一、</strong>打開檔案,把 <code>&lt;&lt;&lt;</code> 到 <code>&gt;&gt;&gt;</code> 這段改成你真正想要的最終版本(可以是其中一版、可以是兩者組合)。</li>
+  <li><strong>二、</strong>把那三行標記全部刪掉。</li>
+  <li><strong>三、</strong><code>git add</code> 這個檔案告訴 Git「解好了」,再 <code>git commit</code> 完成合併。</li>
+</ul>
+<div class="say"><span class="say-label">對 AI 說</span><span class="say-q">「pull 衝突了,README 第 2 行兩個版本都留,幫我解掉再 commit」</span></div>
+
+<div class="callout teal">
+<p>衝突其實是 Git 在保護你——它寧可停下來問你,也不願意自動選一邊、把另一邊的工作默默蓋掉。</p>
+</div>
+
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 02.4 · Fork & PR</div>
+<h1>Fork 與 Pull Request</h1>
+<p>當你想貢獻到<strong>別人的專案</strong>,或是團隊多人協作時,會用到兩個概念:<strong>Fork</strong> 和 <strong>Pull Request</strong>(PR)。完整流程七步:</p>
+<ol>
+  <li><strong>Fork</strong> — 在 GitHub 網站把原作者的 repo 複製到你帳號下</li>
+  <li><strong>Clone</strong> — 把你的 fork clone 到本機</li>
+  <li><strong>開分支</strong> — 不要在 main 上直接改</li>
+  <li><strong>Commit & Push</strong> — 推到你自己 fork 的分支</li>
+  <li><strong>開 PR</strong> — 從你的 fork 送請求到原作者的 repo</li>
+  <li><strong>Review</strong> — 來回討論,繼續 push 會自動更新 PR</li>
+  <li><strong>Merge</strong> — 維護者按下合併按鈕</li>
+</ol>
+<div class="say"><span class="say-label">對 AI 說</span><span class="say-q">「開一條 feat/login 分支,commit 推上去,再幫我開 PR」</span></div>
+<div class="callout teal">
+<p><strong>關鍵心法</strong>:PR 不是「最終提交」,是「對話的開始」。你 push 新 commit 到同一個分支,PR 會自動更新——不需要重新開一個。這個觀念在 Module 06 的 Pro Tips 會更深入解釋。</p>
+</div>
+
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 02.5 · Rebase 與同步</div>
+<h1>Rebase — 把草稿接到最新版上</h1>
+<p>這是很多人最怕的一個詞,但用報告比喻其實一點都不難。</p>
+<p><strong>情境:</strong>你在寫第三章草稿的這段期間,第二章被別人更新了、而且已經合進 Main。你的草稿是從「<strong>舊版的 Main</strong>」長出來的,跟最新版有了落差。這時候你有兩種選擇,而 <code>rebase</code> 是其中比較乾淨的那種。</p>
+
+<div class="callout violet">
+<p><strong>Rebase(更新基礎)白話解釋</strong>:Re = 重新、Base = 基礎。意思就是「<strong>把我這條草稿,重新接到最新版報告的基礎上</strong>」。原本你的草稿接在三天前的舊 Main 上,rebase 之後,它就像是「從今天最新的 Main 才開始長出來的」一樣。</p>
+</div>
+
+<p>具體會發生什麼:rebase 之後,你原本的 commit a、b 會變成 a'、b'(內容一樣,只是「接點」換成最新版),然後你可以繼續在這個新基礎上做新的 commit c。</p>
+
+<h3>初學者只要記這一條</h3>
+<div class="terminal"><span class="comment"># 同步別人的更新(把 Main 最新版拿進來,接到你的草稿底下)</span>
+<span class="prompt">$</span> <span class="cmd">git pull --rebase --autostash origin main</span>
+<span class="comment"># --rebase:用 rebase 的方式同步,歷史比較乾淨</span>
+<span class="comment"># --autostash:先把你還沒 commit 的改動自動暫存,</span>
+<span class="comment">#             rebase 完再自動還原,不用你手動 stash</span></div>
+<div class="say"><span class="say-label">對 AI 說</span><span class="say-q">「main 有新東西了,把我的草稿 rebase 到最新 main,記得 autostash」</span></div>
+
+<p>至於「把草稿合進 Main」這件事,你<strong>不用自己手動 merge</strong>——透過 PR,讓有權限的人在 GitHub 上按合併鈕就好。</p>
+
+<div class="callout warn">
+<p><strong>一條鐵則:永遠不要 rebase 已經 push 上 GitHub 的分支。</strong>rebase 會改寫 commit 的「接點」(等於改歷史),如果這條分支別人已經拉下來了,你一改寫,大家的版本就對不上,會造成嚴重混亂。Rebase 只用在「還沒公開、只有你自己看得到」的本機草稿上。</p>
+</div>
+
+<h3>Merge vs Rebase 一句話分辨</h3>
+<table class="compare-table">
+  <thead><tr><th>面向</th><th>Merge(合併)</th><th>Rebase(更新基礎)</th></tr></thead>
+  <tbody>
+    <tr><td class="lbl">做什麼</td><td>把兩條線合成一條,保留分叉歷史</td><td>把你的草稿「重新接」到最新版上</td></tr>
+    <tr><td class="lbl">歷史長相</td><td>看得到分叉與合併點</td><td>一條直線,比較乾淨</td></tr>
+    <tr><td class="lbl">用在哪</td><td>把完成的分支合進 Main(通常透過 PR)</td><td>同步別人更新到自己的草稿</td></tr>
+    <tr><td class="lbl">已 push 的分支</td><td class="good">安全</td><td class="bad">禁止</td></tr>
+  </tbody>
+</table>
+
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 02.6 · 實戰節奏</div>
+<h1>每日實戰節奏</h1>
+
+<h3>節奏 A · 一個人用 GitHub 備份(最單純)</h3>
+<div class="terminal"><span class="comment"># 段落完成時(一天 3-5 次)</span>
+<span class="prompt">$</span> <span class="cmd">git add .</span>
+<span class="prompt">$</span> <span class="cmd">git commit -m "完成 xxx"</span>
+<span class="prompt">$</span> <span class="cmd">git push</span>
+
+<span class="comment"># 換電腦繼續工作時</span>
+<span class="prompt">$</span> <span class="cmd">git pull</span></div>
+
+<h3>節奏 B · 團隊共用 repo(標準工作流)</h3>
+<div class="terminal"><span class="comment"># 1. 從主線開始,拉最新版</span>
+<span class="prompt">$</span> <span class="cmd">git checkout main && git pull origin main</span>
+
+<span class="comment"># 2. 開新分支(不要在 main 上直接改)</span>
+<span class="prompt">$</span> <span class="cmd">git checkout -b feat/第三章初稿</span>
+
+<span class="comment"># 3. 工作、存版(重複多次)</span>
+<span class="prompt">$</span> <span class="cmd">git add 報告第三章.md</span>
+<span class="prompt">$</span> <span class="cmd">git commit -m "完成第三章第一節"</span>
+
+<span class="comment"># 4. 同步主線最新版(如果別人有更新)</span>
+<span class="prompt">$</span> <span class="cmd">git pull --rebase --autostash origin main</span>
+
+<span class="comment"># 5. 推上 GitHub</span>
+<span class="prompt">$</span> <span class="cmd">git push -u origin feat/第三章初稿</span>
+
+<span class="comment"># 6. 在 GitHub 開 PR → 7. 等審查 → Merge</span></div>
+
+<div class="callout violet">
+<p><strong>幾個保命的習慣</strong>:每天先 pull、重要工作開分支做、commit 訊息寫得像樣、push 被拒絕就先 pull、不確定就 <code>git status</code>。<strong>多一個習慣:每次 checkout 之後跑 <code>git branch --show-current</code></strong>——Module 04 的事件就是栽在這個沒跑。</p>
+</div>
+
+</div>
+
+<div class="module-divider m3">
+  <div class="divider-tag">MODULE 03 · WORKTREE</div>
+  <div class="divider-num">03</div>
+  <div class="divider-title">同一個 repo<br>多個工作目錄</div>
+  <div class="divider-desc">git worktree 是 Git 裡少有的「神器」——一旦你開始用,會立刻明白沒它怎麼活。對 Claude Code + Codex CLI 並行的多 agent 工作流幾乎是天作之合。</div>
+</div>
+
+<div class="content">
+
+<div class="chapter-tag">CHAPTER 03.1 · 痛點</div>
+<h1>痛點先講</h1>
+<p>想像你正在 <code>feature/new-login</code> 改到一半,老闆說「main 上有緊急 bug 要修!」傳統做法(只有一個工作目錄)會逼你 stash → checkout → 修 → checkout 回來 → stash pop,一來一回很煩,而且開著的編輯器、跑著的 dev server、Claude Code session 全部都要中斷。</p>
+<p>還有一個更日常的痛點:<strong>同一時間只能簽出一個分支</strong>。假設你要測試兩種演算法實作並比較效能,你開了 <code>feature/algorithm1</code> 和 <code>feature/algorithm2</code> 兩個分支,但你沒辦法「同時」看到兩邊的檔案——切到 algorithm1 就只看得到它,切到 algorithm2 另一邊就消失了。而且只要手邊有改一半、還沒 commit 的東西,想換分支還會被卡住。</p>
+
+<h3>worktree 的解法</h3>
+<p>讓<strong>同一個 repo,同時在不同資料夾,各自 checkout 不同分支</strong>。每個資料夾看起來、用起來都像普通目錄,可以直接在編輯器裡開、可以各自獨立編譯、跑測試、benchmark,完全不用擔心 commit 或 stash 做到一半的工作。但底層仍由同一份 <code>.git/</code> 統一追蹤(歷史只存一次)。</p>
+
+<div class="callout violet">
+<p><strong>對你工作流的意義</strong>:這幾乎就是為「多 agent 並行」量身打造的。一個資料夾給 Claude Code、一個給 Codex CLI、一個給你自己手動實驗。不再有「現在切到哪個分支了?」的困惑。</p>
+</div>
+
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 03.2 · 關鍵指令 + 白話操作</div>
+<h1>四個關鍵指令</h1>
+<div class="terminal"><span class="prompt">$</span> <span class="cmd">git worktree add &lt;路徑&gt; &lt;分支&gt;</span>     <span class="comment"># 建立新 worktree</span>
+<span class="prompt">$</span> <span class="cmd">git worktree list</span>                  <span class="comment"># 列出所有 worktree</span>
+<span class="prompt">$</span> <span class="cmd">git worktree remove &lt;路徑&gt;</span>          <span class="comment"># 移除 worktree</span>
+<span class="prompt">$</span> <span class="cmd">git worktree prune</span>                 <span class="comment"># 清理已不存在的紀錄</span></div>
+
+<h3>白話操作流程:幫「已存在的分支」開 worktree</h3>
+<p>假設你的專案在 <code>/home/alex/projects/kodekloud</code>,已經有 <code>feature/algorithm1</code> 和 <code>feature/algorithm2</code> 兩個分支,想讓它們同時可用:</p>
+
+<div class="terminal"><span class="comment"># 前提:不能對「你正站著的那個分支」開 worktree,</span>
+<span class="comment">#       所以先切到別的分支(例如 master)</span>
+<span class="prompt">$</span> <span class="cmd">git switch master</span>
+
+<span class="comment"># 為兩個已存在的分支各開一個 worktree</span>
+<span class="prompt">$</span> <span class="cmd">git worktree add ../kodekloud-algo1 feature/algorithm1</span>
+<span class="prompt">$</span> <span class="cmd">git worktree add ../kodekloud-algo2 feature/algorithm2</span></div>
+<div class="say"><span class="say-label">對 AI 說</span><span class="say-q">「我想同時比較 algo1 和 algo2,各開一個 worktree,不要一直切分支」</span></div>
+
+<p>結果會在專案的<strong>上一層目錄</strong>多出兩個資料夾,各自裝著對應分支的檔案:</p>
+
+<div class="terminal"><span class="out">projects/</span>
+<span class="out">├── kodekloud/          # 原始專案</span>
+<span class="out">├── kodekloud-algo1/    # → feature/algorithm1</span>
+<span class="out">└── kodekloud-algo2/    # → feature/algorithm2</span></div>
+
+<div class="callout">
+<p><strong>路徑為什麼用 <code>../</code>?</strong><code>..</code>(雙點)代表「目前專案目錄的上一層」。把 worktree 建在上層目錄,而不是塞在專案資料夾裡面,可以保持主專案目錄乾淨、有條理(也避免 worktree 的檔案被誤當成主專案的一部分)。</p>
+</div>
+
+<h3>三個新手最容易卡住的點</h3>
+<div class="rule-card auto">
+  <div class="rule-id" style="color: var(--violet); border-color: var(--violet-soft);">雷 ①</div>
+  <div class="rule-title">不能對「正在站著的分支」開 worktree</div>
+  <div class="rule-body">同一個分支不能同時在兩個地方被簽出。所以要為某分支開 worktree 前,得先 <code>git switch</code> 到別的分支(例如 master)。這也是為什麼上面的流程第一步是先切走。</div>
+</div>
+<div class="rule-card auto">
+  <div class="rule-id" style="color: var(--violet); border-color: var(--violet-soft);">雷 ②</div>
+  <div class="rule-title">用 <code>-b</code> 可以「一次建新分支 + 開 worktree」</div>
+  <div class="rule-body">如果分支還沒建立,不用先 <code>git branch</code> 再 <code>git worktree add</code>,一個指令搞定:<br><code>git worktree add -b feature/algorithm3 ../kodekloud-algo3</code><br>這會同時新增分支 <code>feature/algorithm3</code> 並在上層目錄建好對應的 worktree。</div>
+</div>
+<div class="rule-card auto">
+  <div class="rule-id" style="color: var(--violet); border-color: var(--violet-soft);">雷 ③</div>
+  <div class="rule-title">切進 worktree 目錄會自動是對應分支</div>
+  <div class="rule-body">當你 <code>cd</code> 進某個 worktree 資料夾(例如 <code>kodekloud-algo3/</code>),你就自動站在它對應的分支(<code>feature/algorithm3</code>)上了,不需要再手動 checkout。每個資料夾「天生」綁定一個分支。</div>
+</div>
+
+<h3>跟其他做法比一比</h3>
+<table class="compare-table">
+  <thead><tr><th>面向</th><th>git checkout 切分支</th><th>複製整個資料夾</th><th>git worktree</th></tr></thead>
+  <tbody>
+    <tr><td class="lbl">同時看兩個分支</td><td class="bad">辦不到</td><td class="good">可以</td><td class="good">可以</td></tr>
+    <tr><td class="lbl">磁碟空間</td><td class="good">最省</td><td class="bad">兩倍</td><td class="good">幾乎一份</td></tr>
+    <tr><td class="lbl">commit 互通</td><td class="good">同個 repo 自然互通</td><td class="bad">兩邊獨立</td><td class="good">共用 .git/</td></tr>
+    <tr><td class="lbl">設定 / 工具</td><td class="good">完全共用</td><td class="bad">每份都要重裝</td><td class="good">完全共用</td></tr>
+  </tbody>
+</table>
+
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 03.3 · 三種實戰場景</div>
+<h1>你會用到的三種情境</h1>
+
+<h3>情境 A · 緊急 hotfix(經典場景)</h3>
+<div class="terminal"><span class="prompt">$</span> <span class="cmd">git worktree add ../myapp-hotfix main</span>
+<span class="prompt">$</span> <span class="cmd">cd ../myapp-hotfix</span>
+<span class="comment"># 修 bug、commit、push,原本的工作目錄完全不動</span>
+<span class="prompt">$</span> <span class="cmd">cd ../myapp && git worktree remove ../myapp-hotfix</span></div>
+
+<h3>情境 B · Claude Code + Codex CLI 並行(你的核心場景)</h3>
+<div class="terminal"><span class="prompt">$</span> <span class="cmd">git worktree add ../myapp-claude feature/claude-task</span>
+<span class="prompt">$</span> <span class="cmd">git worktree add ../myapp-codex  feature/codex-task</span>
+<span class="comment"># 在兩個資料夾各跑一個 agent,互不干擾</span>
+<span class="comment"># 在主 worktree 做整合決策</span></div>
+
+<h3>情境 C · 看舊版本 vs 新版本對照</h3>
+<div class="terminal"><span class="prompt">$</span> <span class="cmd">git worktree add ../myapp-v1 v1.0</span>
+<span class="comment"># VS Code 同時打開兩個資料夾,並排比對</span>
+<span class="prompt">$</span> <span class="cmd">git worktree remove ../myapp-v1</span></div>
+
+<div class="callout violet">
+<p><strong>2026-04-28 事件的反事實</strong>:當時的學科 / 術科兩條線檔案完全不重疊(<code>src/data/emergency/</code> vs <code>src/modules/practical-exam/</code>)——這是 worktree 的最佳場景。如果當時開了兩個 worktree,WIP 飄移、切換前要 stash、跑 dev server 跑錯分支,<strong>全部都不會發生</strong>。下個模組會詳細復盤這個事件。</p>
+</div>
+
+</div>
+
+<div class="module-divider m4">
+  <div class="divider-tag">MODULE 04 · INCIDENT</div>
+  <div class="divider-num">04</div>
+  <div class="divider-title">2026-04-28<br>分支事件</div>
+  <div class="divider-desc">真實發生過的「差點搞砸」事件。從時間線、根因到風險暴露,完整復盤。所有前面學到的概念,都會在這裡看到實際應用。</div>
+</div>
+
+<div class="content">
+
+<div class="chapter-tag">CHAPTER 04.1 · 背景</div>
+<h1>事件背景</h1>
+<p>2026 年 4 月 28 日,在同一個工作日同時推進兩條獨立工作線:</p>
+<div class="intro-grid">
+  <div class="intro-card" style="border-left: 3pt solid var(--violet);">
+    <div class="num" style="color: var(--violet); font-style: normal; font-size: 13pt; font-family: 'DejaVu Sans Mono', monospace;">學科線</div>
+    <div class="t mono" style="font-size: 9pt; color: var(--ink-soft); font-family: 'DejaVu Sans Mono', monospace; font-weight: 400;">dev-a/emergency-procedures-bugs</div>
+    <div class="d">修學科緊急處置程序的內容 bug,最終成為 PR #29。檔案在 <code>src/data/emergency/</code>。</div>
+  </div>
+  <div class="intro-card" style="border-left: 3pt solid var(--amber);">
+    <div class="num" style="color: var(--amber); font-style: normal; font-size: 13pt; font-family: 'DejaVu Sans Mono', monospace;">術科線</div>
+    <div class="t mono" style="font-size: 9pt; color: var(--ink-soft); font-family: 'DejaVu Sans Mono', monospace; font-weight: 400;">dev-a/exam-emergency-flight-l1</div>
+    <div class="d">原本要新開分支做 L1「緊急處置程序-飛行」demo,最終成為 PR #30。檔案在 <code>src/modules/practical-exam/</code>。</div>
+  </div>
+</div>
+<p>兩條線雖然都圍繞「緊急處置」主題,但屬於不同模組,<strong>檔案完全不重疊</strong>——這個事實之後會變得很重要。</p>
+<div class="callout">
+<p><strong>結果預告</strong>:無資料損失,但流程暴露多處風險。「幾步之差就會出現嚴重問題」——特別是 commit 時若用 <code>add -A</code>。</p>
+</div>
+
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 04.2 · 時間線</div>
+<h1>事件時間線</h1>
+<p>13 個動作,按發生順序。圖示:✓ 一致 · ✗ 偏離 · ⚠ 警訊。</p>
+<ol class="timeline">
+  <li><div class="tl-num">#1</div><div class="tl-mark ok">✓</div><div class="tl-body">在學科分支留下未 commit 的 <code>procedures.json</code> + <code>status.md</code>(<strong>WIP 暫存中</strong>)</div></li>
+  <li><div class="tl-num">#2</div><div class="tl-mark dot">·</div><div class="tl-body">開發者要求轉做術科緊急 demo</div></li>
+  <li><div class="tl-num">#3</div><div class="tl-mark bad">✗</div><div class="tl-body">助理建議執行 <code>git checkout -b dev-a/exam-emergency-flight-l1</code>,但<strong>指令未被實際執行</strong>(誤以為已切)</div></li>
+  <li><div class="tl-num">#4</div><div class="tl-mark bad">✗</div><div class="tl-body">開發者問「這是另一個分支沒錯吧」,助理答「對」,<strong>但實際仍在學科分支</strong></div></li>
+  <li><div class="tl-num">#5-6</div><div class="tl-mark bad">✗</div><div class="tl-body">建立 <code>emergencyFlightDemoExam.js</code> 等檔,多輪修改測試——<strong>檔案實際全部寫在學科分支的工作目錄</strong></div></li>
+  <li><div class="tl-num">#7</div><div class="tl-mark warn">⚠</div><div class="tl-body">開發者要求 commit,助理才發現分支不對</div></li>
+  <li><div class="tl-num">#8</div><div class="tl-mark ok">✓</div><div class="tl-body"><strong>補救成功</strong>:補開新分支再 commit。commit 用 specific filenames,只 add 術科檔,學科 WIP 留在工作目錄</div></li>
+  <li><div class="tl-num">#9-11</div><div class="tl-mark ok">✓</div><div class="tl-body">PR #30 push + merge、處理 PR #28 衝突(2 個檔案,純加法衝突)、PR #28 merge,全部成功</div></li>
+  <li><div class="tl-num">#12</div><div class="tl-mark warn">⚠</div><div class="tl-body">自動切回 <code>dev-a/emergency-procedures-bugs</code>(仍帶學科 WIP)</div></li>
+  <li><div class="tl-num">#13</div><div class="tl-mark warn">⚠</div><div class="tl-body">開發者反映「動畫不見了」——<strong>站在學科分支跑 dev server,當然看不到 PR #28 / #30 的內容</strong></div></li>
+</ol>
+<div class="callout warn">
+<p><strong>三個關鍵失誤點都集中在 #3-#6</strong>。如果在 #3 之後立刻跑 <code>git branch --show-current</code>,後面所有問題不會發生。如果在 #7 commit 時用了 <code>git add -A</code> 而不是 specific filenames,術科 PR 會混入學科 WIP,造成不可逆的歷史污染。</p>
+</div>
+
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 04.3 · 根因分析</div>
+<h1>單一根因 + 兩個程序疏忽</h1>
+<h3>根因</h3>
+<div class="callout warn">
+<p><strong>在同一個工作目錄並行兩條獨立工作線,但學科線的 WIP 從未被任何形式(commit / stash)暫存,造成分支邊界模糊。</strong></p>
+</div>
+<h3>兩個疊加的疏忽</h3>
+<div class="rule-card must">
+  <div class="rule-id">疏忽 ① · WIP 飄移</div>
+  <div class="rule-title">未 commit 的改動跟著切分支走</div>
+  <div class="rule-body">
+    <p>這是 Git 的<strong>預設行為</strong>,不是 bug——只要未 commit 的改動和目標分支沒衝突,Git 就讓它跟著切過去。設計者的本意是「讓你切過去繼續做」,但對這個場景剛好相反:<strong>你想要的是切過去後,工作目錄完全是新分支的樣子</strong>。</p>
+    <p style="margin-top: 2mm;">副作用:切過去後工作目錄看起來「兩個分支沒差別」(因為 WIP 一直浮在最上面)、Git 沒主動標記哪些是 WIP、一旦用了 <code>git add -A</code>,學科檔就被混進術科 commit。</p>
+  </div>
+</div>
+<div class="rule-card must">
+  <div class="rule-id">疏忽 ② · 未驗證分支就動手</div>
+  <div class="rule-title">「對話脈絡上應該已切」不能取代「指令確認」</div>
+  <div class="rule-body">
+    <p>這是助理那邊的問題。Git 的狀態是<strong>事實問題,不是推論問題</strong>。當開發者反問「這是另一個分支沒錯吧」,助理的「對」是基於假設而非事實。</p>
+    <p style="margin-top: 2mm;">這個錯誤的危險之處:後果完全取決於後續用什麼指令 commit。<code>git add &lt;specific files&gt;</code> 救你一命,<code>git add -A</code> 就毀掉一個 PR。中間只差幾個按鍵。</p>
+  </div>
+</div>
+<h3>為什麼這次能脫險?</h3>
+<p>三個關鍵因素,但有一個特別重要——你的指令直覺。</p>
+<div class="callout teal">
+<p><strong>當被要求 commit 時,助理用了 specific filenames(<code>git add src/modules/...</code>),沒打 <code>git add .</code></strong>。這個習慣是這次脫險的真正關鍵。如果當時打的是 <code>git add . && git commit</code>,後面什麼補救都來不及。</p>
+<p style="margin-top: 2mm;"><strong>換句話說:你已經有「commit 時要選檔」這個防禦性習慣,只是還沒有「切分支前要先處理 WIP」這個前置習慣。</strong>前者是事後補救、後者是事前隔離,兩者搭配才完整。下個模組的規則就是把「事前隔離」也建立起來。</p>
+</div>
+
+</div>
+
+<div class="module-divider m5">
+  <div class="divider-tag">MODULE 05 · RULES</div>
+  <div class="divider-num">05</div>
+  <div class="divider-title">Git 衛生<br>規則</div>
+  <div class="divider-desc">把事件提煉成永久規則。設計哲學:Git 的狀態是事實問題,不是推論問題。三層規則:強制(MUST)、建議(SHOULD)、自動化(AUTOMATION)。</div>
+</div>
+
+<div class="content">
+
+<div class="chapter-tag">CHAPTER 05.1 · 第一層</div>
+<h1>強制規則(MUST)· 給 AI 助理</h1>
+<p>AI 在執行任何 Git 相關動作時,必須遵守以下五條,無例外。每一條都對應到 2026-04-28 事件中至少一個沒被擋下的失誤點。</p>
+<div class="rule-card must">
+  <div class="rule-id">RULE A1</div>
+  <div class="rule-title">切分支後必須驗證</div>
+  <div class="rule-body">
+    <p>執行 <code>git checkout</code>、<code>git switch</code>、<code>git checkout -b</code> 之後,<strong>下一個寫檔/編輯動作前</strong>,必須先執行 <code>git branch --show-current</code> 並把實際輸出回報。</p>
+    <p style="margin-top: 2mm;"><strong>判斷標準</strong>:如果上一個動作是「建議切分支」,而下一個動作是「寫程式」,中間沒出現 <code>git branch --show-current</code> 的實際輸出,即違反此規則。</p>
+  </div>
+</div>
+<div class="rule-card must">
+  <div class="rule-id">RULE A2</div>
+  <div class="rule-title">commit 永遠用 specific filenames</div>
+  <div class="rule-body">
+    <p>預設使用 <code>git add &lt;specific-file-paths&gt;</code>,不使用 <code>git add -A</code> / <code>git add .</code> / <code>git commit -a</code>。</p>
+    <p style="margin-top: 2mm;">唯一例外:開發者明確指示「全部加進去」之類的字眼,而且當下 <code>git status</code> 已被檢視,確認沒有跨工作線污染風險。</p>
+  </div>
+</div>
+<div class="rule-card must">
+  <div class="rule-id">RULE A3</div>
+  <div class="rule-title">切分支前必檢查 WIP</div>
+  <div class="rule-body">
+    <p>執行 <code>git checkout</code> 切換分支之前,必須先 <code>git status</code>。如果發現 unstaged 或 staged 改動,<strong>停下來、回報、等開發者決策</strong>,從以下三選一:</p>
+    <p style="margin-top: 2mm;">① <strong>Commit</strong>:把 WIP 在當前分支 commit(用 specific filenames)<br>
+    ② <strong>Stash</strong>:<code>git stash push -m "描述"</code> 暫存<br>
+    ③ <strong>Worktree</strong>:不切分支,改成在別的目錄開 worktree</p>
+  </div>
+</div>
+<div class="rule-card must">
+  <div class="rule-id">RULE A4</div>
+  <div class="rule-title">並行工作線預設用 worktree</div>
+  <div class="rule-body">
+    <p>當開發者同時推進<strong>兩條(以上)獨立工作線</strong>,且兩條檔案範圍可預期不重疊時,預設建議使用 <code>git worktree</code>,而不是「同一個工作目錄反覆切分支」。</p>
+    <p style="margin-top: 2mm;"><strong>判斷標準</strong>:檔案範圍不重疊 = 兩條線涉及的目錄/模組沒交集。例如「<code>src/data/...</code> vs <code>src/modules/...</code>」屬於不重疊;「同一個元件的兩種重構方案」則屬於重疊。</p>
+  </div>
+</div>
+<div class="rule-card must">
+  <div class="rule-id">RULE A5</div>
+  <div class="rule-title">預覽/測試前必驗證分支</div>
+  <div class="rule-body">
+    <p>跑 <code>npm run dev</code>、<code>npm test</code>、Storybook、預覽部署、或任何「看到實際結果」的動作前,先 <code>git branch --show-current</code> 並回報。</p>
+    <p style="margin-top: 2mm;">如果開發者問「為什麼新功能不見了 / 壞了」,<strong>第一個檢查項必定是「現在站在哪個分支」</strong>,在懷疑功能本身之前。</p>
+  </div>
+</div>
+
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 05.2 · 第二層</div>
+<h1>建議規則(SHOULD)· 給開發者本人</h1>
+<p>這層是給你自己的習慣養成,不強制,但養成後會大幅減少 Git 困擾。</p>
+<div class="rule-card should"><div class="rule-id">RULE B1</div><div class="rule-title">每次 commit 前先 git status</div><div class="rule-body">養成「commit 前先看一眼」的肌肉記憶。一秒鐘的事,可以擋掉八成意外。</div></div>
+<div class="rule-card should"><div class="rule-id">RULE B2</div><div class="rule-title">git add -A 前先 git diff --staged</div><div class="rule-body">如果你真的要 <code>add -A</code>,先看一眼即將被加進去的差異是不是你預期的。特別是工作目錄裡有「不確定還在不在的舊檔」時。</div></div>
+<div class="rule-card should"><div class="rule-id">RULE B3</div><div class="rule-title">跑預覽前先看分支</div><div class="rule-body"><code>npm run dev</code> 之前先 <code>git branch --show-current</code>。要看「最新合併進 main 的功能」必須先 <code>git checkout main && git pull</code>。不能站在舊分支等著看新功能。</div></div>
+<div class="rule-card should"><div class="rule-id">RULE B4</div><div class="rule-title">完全不重疊的並行工作線 → 直接開 worktree</div><div class="rule-body">當你發現自己準備同時推進兩條工作線,且兩條檔案完全不重疊,<strong>先停下來,開 worktree</strong>:<code>git worktree add ../專案名-第二條線 &lt;分支名&gt;</code>。WIP 飄移的成本遠大於開 worktree 的設定成本。</div></div>
+<div class="rule-card should"><div class="rule-id">RULE B5</div><div class="rule-title">重要的 WIP 不過夜</div><div class="rule-body">如果某段 WIP 你打算明天繼續做,今晚至少 stash 起來:<code>git stash push -m "明天繼續:..."</code>。明天 <code>git stash list</code> 看,<code>git stash pop</code> 取回。比讓 WIP 飄一整晚安全得多。</div></div>
+
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 05.3 · 第三層 + 部署</div>
+<h1>自動化層(AUTO)+ CLAUDE.md 模板</h1>
+<div class="rule-card auto"><div class="rule-id">RULE C1</div><div class="rule-title">.gitignore 必須包含的條目</div><div class="rule-body">編輯器(<code>.vscode/</code>、<code>.idea/</code>)、系統檔案(<code>.DS_Store</code>、<code>Thumbs.db</code>)、環境變數(<code>.env</code> 系列)、相依套件(<code>node_modules/</code>)、建置產物(<code>dist/</code>)、Claude/AI 工具的本地設定(<code>.claude/settings.local.json</code>)。</div></div>
+<div class="rule-card auto"><div class="rule-id">RULE C2</div><div class="rule-title">Shell prompt 顯示當前分支(強烈推薦)</div><div class="rule-body">讓終端機 prompt 永遠顯示你站在哪個分支。這比每次手動 <code>git branch --show-current</code> 更有效——你<strong>眼睛掃到 prompt 就會看到</strong>。Git Bash(Windows)在 <code>~/.bashrc</code> 加上:</div></div>
+<div class="terminal"><span class="cmd">parse_git_branch() {</span>
+<span class="cmd">  git branch 2&gt; /dev/null | sed -e '/^[^*]/d' -e 's/* \(.*\)/ (\1)/'</span>
+<span class="cmd">}</span>
+<span class="cmd">export PS1="\u@\h \w\$(parse_git_branch) $ "</span></div>
+<p style="font-size: 9.5pt;">之後 prompt 會長這樣:<code>qing@windows ~/myapp (feature/login) $</code></p>
+
+<h3>貼進 CLAUDE.md 的精簡版</h3>
+<p>把這一段直接放進專案根目錄的 CLAUDE.md,Claude Code 就會在每次 Git 操作時遵守:</p>
+<div class="terminal"><span class="hl">## Git 衛生規則(嚴格遵守)</span>
+
+<span class="out">執行任何 Git 相關動作時,以下五條為強制規則:</span>
+
+<span class="out">1. 切分支後,寫檔前先 `git branch --show-current` 驗證,</span>
+<span class="out">   不根據對話脈絡假設</span>
+
+<span class="out">2. commit 永遠用 specific filenames,不用 `git add -A` / `.`</span>
+<span class="out">   (除非開發者明確指示)</span>
+
+<span class="out">3. 切分支前必跑 `git status` 檢查 WIP,有 WIP 先停下來問</span>
+<span class="out">   開發者(commit / stash / worktree 三選一)</span>
+
+<span class="out">4. 兩條檔案不重疊的並行工作線,預設建議用 `git worktree`,</span>
+<span class="out">   不要在同個目錄切換</span>
+
+<span class="out">5. 跑預覽/測試前必驗證當前分支,「功能消失」類問題</span>
+<span class="out">   第一動檢查分支位置</span>
+
+<span class="out">完整規則參見 docs/git-hygiene-rules.md</span></div>
+
+<h3>應用場景對照表</h3>
+<table class="compare-table">
+  <thead><tr><th>情境</th><th>適用規則</th><th>動作</th></tr></thead>
+  <tbody>
+    <tr><td>AI 建議切分支,我要驗證</td><td class="lbl">A1</td><td><code>git branch --show-current</code></td></tr>
+    <tr><td>有 WIP 但要切分支</td><td class="lbl">A3, B5</td><td>commit / stash / worktree</td></tr>
+    <tr><td>兩條獨立工作線並行</td><td class="lbl">A4, B4</td><td>開 worktree</td></tr>
+    <tr><td>「為什麼新功能消失了」</td><td class="lbl">A5, B3</td><td>第一動檢查分支位置</td></tr>
+    <tr><td>terminal 沒顯示分支</td><td class="lbl">C2</td><td>設定 prompt(治本)</td></tr>
+  </tbody>
+</table>
+<div class="callout teal">
+<p><strong>結語</strong>:你已經有資深工程師才有的「事後復盤」習慣——把單次經驗轉化成永久規則。這就是 OQ 哲學的本質:把程序疏忽從「會重複發生」變成「不可能再發生」。這份規則的所有條款,都對應到 2026-04-28 事件中<strong>至少一個沒被擋下的失誤點</strong>。</p>
+</div>
+
+</div>
+
+<div class="module-divider m6">
+  <div class="divider-tag">MODULE 06 · PRO TIPS</div>
+  <div class="divider-num">06</div>
+  <div class="divider-title">15 個<br>實戰小技巧</div>
+  <div class="divider-desc">前面五個模組打底完了。最後這個模組是你日常會反覆遇到的小情境——PR 開了之後還能加東西嗎?commit 訊息打錯怎麼改?手滑刪錯救得回嗎?分成三組:PR 生命週期、Commit 微操作、救命指令。</div>
+</div>
+
+<div class="content">
+
+<div class="chapter-tag">CHAPTER 06.1 · PR 生命週期</div>
+<h1>PR 開了之後,還能做什麼?</h1>
+<p>很多人以為 PR 一開就「定稿」了。錯。<strong>PR 是一個會持續更新的對話框,不是一次性提交</strong>。下面五個技巧會打破你對 PR 的誤解。</p>
+
+<div class="tip-card">
+  <div class="tip-num">TIP 01</div>
+  <div class="tip-title">PR 開了之後繼續加 commit</div>
+  <p class="tip-q"><strong>情境:</strong>你開了 PR,reviewer 留言「能不能再加個錯誤處理?」</p>
+  <p class="tip-a"><strong>做法:</strong>不需要關掉 PR 重開。直接在<strong>同一個分支</strong>繼續 commit 和 push,PR 頁面會自動更新,把新 commit 也納入這個 PR。</p>
+  <div class="terminal"><span class="comment"># 你正在 fix/login-bug 分支上,PR #42 已開</span>
+<span class="prompt">$</span> <span class="cmd">git status</span>                       <span class="comment"># 確認還在 fix/login-bug</span>
+<span class="prompt">$</span> <span class="cmd">nano src/login.tsx</span>              <span class="comment"># 加錯誤處理</span>
+<span class="prompt">$</span> <span class="cmd">git add src/login.tsx</span>
+<span class="prompt">$</span> <span class="cmd">git commit -m "加入錯誤處理"</span>
+<span class="prompt">$</span> <span class="cmd">git push</span>
+<span class="comment"># PR #42 自動顯示這個新 commit</span></div>
+  <div class="tip-note">關鍵在「同一個分支」。PR 是「分支 → 目標分支」的綁定關係,只要分支沒換,新 commit 就會自動進這個 PR。</div>
+</div>
+
+<div class="tip-card">
+  <div class="tip-num">TIP 02</div>
+  <div class="tip-title">PR 已合併後又想改?開新 PR</div>
+  <p class="tip-q"><strong>情境:</strong>PR #42 已經 merge 進 main,合完才發現有個小錯字。</p>
+  <p class="tip-a"><strong>做法:</strong>不能改原 PR(它已關閉)。開新分支、新 PR。</p>
+  <div class="terminal"><span class="prompt">$</span> <span class="cmd">git checkout main && git pull</span>
+<span class="prompt">$</span> <span class="cmd">git checkout -b fix/login-typo</span>
+<span class="prompt">$</span> <span class="cmd">nano src/login.tsx && git commit -am "修正錯字"</span>
+<span class="prompt">$</span> <span class="cmd">git push -u origin fix/login-typo</span>
+<span class="comment"># 在 GitHub 開新 PR</span></div>
+  <div class="tip-note">已 merge 的 PR 是歷史紀錄,不該被改動。新問題用新 PR 處理是正確的做法。</div>
+</div>
+
+<div class="tip-card">
+  <div class="tip-num">TIP 03</div>
+  <div class="tip-title">PR 還沒合併但想暫時收回</div>
+  <p class="tip-q"><strong>情境:</strong>PR 開了,但你想再思考一下,暫時不希望別人 review。</p>
+  <p class="tip-a"><strong>做法:</strong>在 GitHub PR 頁面點「Convert to draft」(轉為草稿)。需要 review 時再點「Ready for review」。</p>
+  <div class="tip-note">Draft PR 不會出現在 reviewer 的待辦清單,但你還是可以繼續 push 累積進度。比直接關掉 PR 好——關掉的 PR 雖然可以重開,但會讓討論串看起來很亂。</div>
+</div>
+
+<div class="tip-card">
+  <div class="tip-num">TIP 04</div>
+  <div class="tip-title">PR 想改目標分支(從 main 改成 develop)</div>
+  <p class="tip-q"><strong>情境:</strong>PR 開錯了,要合進 develop 不是 main。</p>
+  <p class="tip-a"><strong>做法:</strong>在 GitHub PR 頁面,標題下方的 base 分支標籤可以直接點開下拉選單改。不需要關掉 PR 重開。</p>
+  <div class="tip-note">注意改了之後 GitHub 會重新計算 diff,如果原本基於 main 的變更跟 develop 已經有衝突,會在 PR 頁面顯示。</div>
+</div>
+
+<div class="tip-card">
+  <div class="tip-num">TIP 05</div>
+  <div class="tip-title">PR review 收到一堆建議,我想一次採納</div>
+  <p class="tip-q"><strong>情境:</strong>Reviewer 在 PR 上留了 8 個「Suggested change」,逐個按「Commit suggestion」很煩。</p>
+  <p class="tip-a"><strong>做法:</strong>PR 頁面有「Add suggestion to batch」可以收集多個建議,然後一次「Commit suggestions」變成一個 commit。</p>
+  <div class="tip-note">這比手動接受每一個建議再合併乾淨得多——只多一個 commit,不會把 PR 歷史搞亂。</div>
+</div>
+
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 06.2 · Commit 微操作</div>
+<h1>Commit 訊息打錯、檔案漏 add 怎麼辦?</h1>
+<p>Commit 已經做了,才發現訊息有錯字、漏 add 一個檔案、或是想把兩個 commit 合併——這些都不需要 reset 重來。Git 有一組工具讓你「微調」最近的 commit。</p>
+
+<div class="tip-card">
+  <div class="tip-num">TIP 06</div>
+  <div class="tip-title">改最後一個 commit 的訊息</div>
+  <p class="tip-q"><strong>情境:</strong>剛 commit 完,發現訊息打錯字。還沒 push。</p>
+  <p class="tip-a"><strong>做法:</strong></p>
+  <div class="terminal"><span class="prompt">$</span> <span class="cmd">git commit --amend -m "修正後的訊息"</span></div>
+  <div class="tip-note warn"><strong>注意:</strong>已經 push 上去的 commit 不要 amend——這會改變 commit hash,push 上去會被拒絕,強推 (<code>--force</code>) 又會搞亂別人的本機。已 push 的 commit 訊息有錯字就接受吧,或開個新 commit 寫「修正前一個 commit 的描述」。</div>
+</div>
+
+<div class="tip-card">
+  <div class="tip-num">TIP 07</div>
+  <div class="tip-title">commit 完才發現漏 add 一個檔案</div>
+  <p class="tip-q"><strong>情境:</strong>剛 commit 三個檔,結果第四個檔案忘了 add,但其實它應該屬於同一個 commit。還沒 push。</p>
+  <p class="tip-a"><strong>做法:</strong>add 那個漏掉的檔,然後 amend(不改訊息):</p>
+  <div class="terminal"><span class="prompt">$</span> <span class="cmd">git add 漏掉的檔案.md</span>
+<span class="prompt">$</span> <span class="cmd">git commit --amend --no-edit</span>
+<span class="comment"># --no-edit 沿用原訊息,只把新 staged 的檔案合併進去</span></div>
+  <div class="tip-note">同樣只能用在還沒 push 的 commit 上。</div>
+</div>
+
+<div class="tip-card">
+  <div class="tip-num">TIP 08</div>
+  <div class="tip-title">分批 commit:同一個檔案的不同改動</div>
+  <p class="tip-q"><strong>情境:</strong>你在一個檔案裡同時做了兩件事——修 bug + 重構。想分成兩個 commit,讓歷史更清楚。</p>
+  <p class="tip-a"><strong>做法:</strong>用 <code>git add -p</code>(patch 模式),Git 會逐段問你「這段要不要加進暫存區?」</p>
+  <div class="terminal"><span class="prompt">$</span> <span class="cmd">git add -p src/login.tsx</span>
+<span class="out">@@ -10,7 +10,7 @@</span>
+<span class="hl">Stage this hunk [y,n,q,a,d,s,e,?]?</span> y
+<span class="out">@@ -50,7 +50,7 @@</span>
+<span class="hl">Stage this hunk [y,n,q,a,d,s,e,?]?</span> n
+
+<span class="prompt">$</span> <span class="cmd">git commit -m "修正登入驗證 bug"</span>
+<span class="prompt">$</span> <span class="cmd">git add src/login.tsx && git commit -m "重構登入元件"</span></div>
+  <div class="tip-note">y = 加、n = 不加、s = 切更小段、q = 結束。這個技巧高手必備,可以讓你的 commit 歷史像精修過的書,而不是隨手記的便條紙。</div>
+</div>
+
+<div class="tip-card">
+  <div class="tip-num">TIP 09</div>
+  <div class="tip-title">Commit 訊息寫得像樣的格式</div>
+  <p class="tip-q"><strong>情境:</strong>過幾週回頭看自己的 commit 歷史,看到 <code>fix</code>、<code>update</code>、<code>修改</code> 這種訊息——然後完全不記得改了什麼。</p>
+  <p class="tip-a"><strong>做法:</strong>用 Conventional Commits 格式。範例:</p>
+  <div class="terminal"><span class="cmd">feat: 新增登入頁面的記住我選項</span>
+<span class="cmd">fix: 修正手機版選單 z-index 問題</span>
+<span class="cmd">docs: 更新 README 安裝步驟</span>
+<span class="cmd">refactor: 把 login 邏輯抽出成獨立 hook</span>
+<span class="cmd">test: 加入緊急程序的單元測試</span>
+<span class="cmd">chore: 升級 React 到 19</span></div>
+  <div class="tip-note">前綴幫助你和未來的自己快速辨識。常用前綴:<code>feat</code>(新功能)、<code>fix</code>(修 bug)、<code>docs</code>(文件)、<code>refactor</code>(重構)、<code>test</code>(測試)、<code>chore</code>(雜事)、<code>style</code>(格式)。原則:讓六個月後的自己看一眼就知道這次做了什麼。</div>
+</div>
+
+<div class="tip-card">
+  <div class="tip-num">TIP 10</div>
+  <div class="tip-title">把多個 commit 壓成一個(squash)</div>
+  <p class="tip-q"><strong>情境:</strong>你在一個分支做事,做了 8 個小 commit("試試看 A"、"再試試"、"修個 typo"...)。要 merge 進 main 了,不想讓歷史看起來這麼髒。</p>
+  <p class="tip-a"><strong>做法:</strong>在 PR 合併時選 「Squash and merge」,GitHub 會自動把整個分支的所有 commit 壓成一個 commit 進 main。</p>
+  <div class="tip-note">這是 GitHub 上最常用的合併策略之一,特別適合「探索式開發」的分支。本機操作:<code>git rebase -i HEAD~8</code> 然後把後面幾個 <code>pick</code> 改成 <code>squash</code>(這個比較進階,通常用 GitHub UI 就好)。</div>
+</div>
+
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 06.3 · 救命指令</div>
+<h1>手滑、刪錯、reset 太多——怎麼救?</h1>
+<p>Git 最有名的特色是「幾乎什麼都救得回來」,但前提是你知道怎麼救。下面五個是真正的救命指令,值得放進你的肌肉記憶。</p>
+
+<div class="tip-card emergency">
+  <div class="tip-num emergency">TIP 11 · 最重要 ★</div>
+  <div class="tip-title">git reflog — 時光機的時光機</div>
+  <p class="tip-q"><strong>情境:</strong>你 reset 太多、checkout 跳錯、或不小心刪掉一個分支——以為某個 commit 永遠消失了。</p>
+  <p class="tip-a"><strong>做法:</strong><code>git reflog</code> 列出你<strong>所有 HEAD 移動的紀錄</strong>,包括那些「已經沒被任何分支指到」的 commit。30 天內幾乎都救得回來。</p>
+  <div class="terminal"><span class="prompt">$</span> <span class="cmd">git reflog</span>
+<span class="hl">a7e9c04</span> <span class="out">HEAD@{0}: reset: moving to HEAD~3</span>
+<span class="v">3f2a8b1</span> <span class="out">HEAD@{1}: commit: 那個被我 reset 掉的 commit</span>
+<span class="out">9c1d4e2 HEAD@{2}: commit: 上一個 commit</span>
+
+<span class="comment"># 想救回 3f2a8b1?</span>
+<span class="prompt">$</span> <span class="cmd">git reset --hard 3f2a8b1</span>
+<span class="comment"># 或建一個新分支指過去</span>
+<span class="prompt">$</span> <span class="cmd">git branch rescue 3f2a8b1</span></div>
+  <div class="say"><span class="say-label">對 AI 說</span><span class="say-q">「我剛 reset 太多,重要功能的 commit 不見了,用 reflog 幫我找回來」</span></div>
+  <div class="tip-note success">把這個指令背起來。Claude Code 改壞東西、你 reset 太多、不小心刪分支——<strong>第一反應永遠是先 <code>git reflog</code> 看看</strong>,而不是慌張地嘗試「修復」。</div>
+</div>
+
+<div class="tip-card">
+  <div class="tip-num">TIP 12</div>
+  <div class="tip-title">放棄工作目錄的修改(還沒 add)</div>
+  <p class="tip-q"><strong>情境:</strong>Claude Code 改了一堆檔案,改壞了。還沒 add、沒 commit。想全部退回上一個 commit 的狀態。</p>
+  <p class="tip-a"><strong>做法:</strong></p>
+  <div class="terminal"><span class="prompt">$</span> <span class="cmd">git restore .</span>            <span class="comment"># 新版語法</span>
+<span class="prompt">$</span> <span class="cmd">git checkout -- .</span>      <span class="comment"># 舊版語法,效果一樣</span>
+
+<span class="comment"># 只要放棄某個檔案</span>
+<span class="prompt">$</span> <span class="cmd">git restore src/login.tsx</span>
+<span class="comment"># 把已 stage 的檔案退出暫存區(但保留改動)</span>
+<span class="prompt">$</span> <span class="cmd">git restore --staged 檔案名</span></div>
+  <div class="tip-note warn"><strong>不可逆!</strong><code>git restore .</code> 放棄之後就真的沒了(reflog 也救不回——因為它從來沒被 commit 過)。執行前一定要確定。</div>
+</div>
+
+<div class="tip-card">
+  <div class="tip-num">TIP 13</div>
+  <div class="tip-title">stash — 暫時放一邊,等等回來</div>
+  <p class="tip-q"><strong>情境:</strong>你在改一半,突然要切到別的分支處理另一件事,但又不想為這個半成品做 commit。</p>
+  <p class="tip-a"><strong>做法:</strong></p>
+  <div class="terminal"><span class="prompt">$</span> <span class="cmd">git stash push -m "登入頁面改一半"</span>
+<span class="comment"># 切過去處理別的事...</span>
+<span class="prompt">$</span> <span class="cmd">git checkout other-branch</span>
+<span class="comment"># 處理完回來</span>
+<span class="prompt">$</span> <span class="cmd">git checkout original-branch</span>
+<span class="prompt">$</span> <span class="cmd">git stash list</span>           <span class="comment"># 看有哪些 stash</span>
+<span class="prompt">$</span> <span class="cmd">git stash pop</span>            <span class="comment"># 取最新一個出來</span></div>
+  <div class="tip-note">如果你已經學了 worktree(M03),那 stash 用得會比較少——大部分情境直接開新 worktree 更乾淨。但 stash 還是有它的位置,特別是「真的只是切過去 5 分鐘就回來」的快速操作。</div>
+</div>
+
+<div class="tip-card">
+  <div class="tip-num">TIP 14</div>
+  <div class="tip-title">cherry-pick — 只挑一個 commit 過來</div>
+  <p class="tip-q"><strong>情境:</strong>另一個分支有個很好用的 commit,你只想要那一個,不想 merge 整個分支。</p>
+  <p class="tip-a"><strong>做法:</strong></p>
+  <div class="terminal"><span class="comment"># 在 feature/A 分支上,看到 feature/B 有個好用的 commit a7e9c04</span>
+<span class="prompt">$</span> <span class="cmd">git checkout feature/A</span>
+<span class="prompt">$</span> <span class="cmd">git cherry-pick a7e9c04</span>
+<span class="comment"># 把 a7e9c04 的內容複製一份套到 feature/A 上</span></div>
+  <div class="tip-note">cherry-pick 在「修了個 bug 在某個分支,想立刻把這個修復套到 main」的場景特別好用。</div>
+</div>
+
+<div class="tip-card emergency">
+  <div class="tip-num emergency">TIP 15 · 救命卡 ★</div>
+  <div class="tip-title">出大事了,凍結現場</div>
+  <p class="tip-q"><strong>情境:</strong>事情明顯不對了——可能 reset 錯、可能 push 上去的東西有問題、可能 merge 出意外狀況。<strong>停。不要再下指令了。</strong></p>
+  <p class="tip-a"><strong>做法:</strong>立刻做這幾件事:</p>
+  <div class="terminal"><span class="comment"># 1. 看清現狀</span>
+<span class="prompt">$</span> <span class="cmd">git status</span>
+<span class="prompt">$</span> <span class="cmd">git log --oneline -10</span>
+<span class="prompt">$</span> <span class="cmd">git reflog | head -20</span>
+
+<span class="comment"># 2. 整個資料夾複製一份再說(物理級備份)</span>
+<span class="prompt">$</span> <span class="cmd">cp -r ../myapp ../myapp-backup-$(date +%Y%m%d-%H%M)</span>
+
+<span class="comment"># 3. 想清楚再動。需要時找懂的人或 Claude 看這份輸出</span></div>
+  <div class="tip-note success">最大的 git 災難都不是某個指令造成的,而是「指令下完發現不對,然後慌張地下更多指令想修復」造成的。<strong>慌張的時候,最重要的指令是停下來。</strong>另外:如果是已經 push 出去的東西要撤銷,用 <code>git revert &lt;hash&gt;</code>(新增一個反向 commit,不改歷史),<strong>永遠不要用 <code>git push --force</code></strong> 去覆蓋公開歷史。</div>
+</div>
+
+<div class="chapter-tag" style="margin-top: 8mm;">CHAPTER 06.4 · 速查表</div>
+<h1>指令速查表</h1>
+<p>把這頁折角或印出來放手邊。涵蓋整本書 90% 你會用到的指令。</p>
+<table class="qref">
+  <thead><tr><th>想做的事</th><th>指令</th></tr></thead>
+  <tbody>
+    <tr><td>看現在狀態</td><td><code>git status</code></td></tr>
+    <tr><td>看歷史</td><td><code>git log --oneline -20</code></td></tr>
+    <tr><td>看當前分支</td><td><code>git branch --show-current</code></td></tr>
+    <tr><td>看所有移動紀錄(救命用)</td><td><code>git reflog</code></td></tr>
+    <tr><td>複製專案到本機</td><td><code>git clone &lt;url&gt;</code></td></tr>
+    <tr><td>建立並切換分支</td><td><code>git checkout -b &lt;name&gt;</code></td></tr>
+    <tr><td>切換已有分支</td><td><code>git checkout &lt;name&gt;</code></td></tr>
+    <tr><td>把檔案放進暫存區</td><td><code>git add &lt;file&gt;</code></td></tr>
+    <tr><td>分段加入(精準控制)</td><td><code>git add -p &lt;file&gt;</code></td></tr>
+    <tr><td>建立快照</td><td><code>git commit -m "..."</code></td></tr>
+    <tr><td>改最後 commit 訊息</td><td><code>git commit --amend -m "..."</code></td></tr>
+    <tr><td>補 add 漏掉的檔到上一個 commit</td><td><code>git add X && git commit --amend --no-edit</code></td></tr>
+    <tr><td>放棄未 add 的修改</td><td><code>git restore .</code></td></tr>
+    <tr><td>退出暫存區(保留改動)</td><td><code>git restore --staged .</code></td></tr>
+    <tr><td>暫存當前進度</td><td><code>git stash push -m "..."</code></td></tr>
+    <tr><td>取回暫存</td><td><code>git stash pop</code></td></tr>
+    <tr><td>退回上一個 commit(保留變更)</td><td><code>git reset HEAD~1</code></td></tr>
+    <tr><td>退回上一個 commit(丟掉變更)</td><td><code>git reset --hard HEAD~1</code></td></tr>
+    <tr><td>安全撤銷已 push 的 commit</td><td><code>git revert &lt;hash&gt;</code></td></tr>
+    <tr><td>從別處挑一個 commit</td><td><code>git cherry-pick &lt;hash&gt;</code></td></tr>
+    <tr><td>合併分支</td><td><code>git merge &lt;branch&gt;</code></td></tr>
+    <tr><td>同步主線(用 rebase 接最新版)</td><td><code>git pull --rebase --autostash origin main</code></td></tr>
+    <tr><td>只查看遠端有沒有更新(不合併)</td><td><code>git fetch origin</code></td></tr>
+    <tr><td>推到遠端</td><td><code>git push origin &lt;branch&gt;</code></td></tr>
+    <tr><td>第一次推新分支(設定對應)</td><td><code>git push -u origin &lt;branch&gt;</code></td></tr>
+    <tr><td>建立 worktree</td><td><code>git worktree add &lt;path&gt; &lt;branch&gt;</code></td></tr>
+    <tr><td>建立 worktree + 新分支</td><td><code>git worktree add -b &lt;branch&gt; &lt;path&gt;</code></td></tr>
+    <tr><td>列出 / 移除 worktree</td><td><code>git worktree list / remove &lt;path&gt;</code></td></tr>
+  </tbody>
+</table>
+
+</div>
+
+<div class="appendix-divider">
+  <div class="tag">APPENDIX · 附錄</div>
+  <div class="title">下一步</div>
+  <div class="desc">手冊的最後一頁。針對你的工作流給的具體建議。</div>
+</div>
+
+<div class="content">
+
+<h1>把這份手冊變成你的工作流</h1>
+<p>讀完這六個模組,你不缺概念了。差的是「把概念轉成日常肌肉記憶」這一步。下面是針對你具體情境的部署清單,按優先順序排列。</p>
+
+<div class="next-step-box">
+  <h4>① 立刻可做(10 分鐘)</h4>
+  <p>設定 shell prompt 顯示當前分支(規則 C2)。Git Bash 的話,打開 <code>~/.bashrc</code>,把 Module 05 第三層的那段腳本貼進去。重開終端機,你的 prompt 會永遠提醒你站在哪個分支。</p>
+  <p>這是<strong>單次設定、永久受益</strong>的事。也是 2026-04-28 事件最簡單就能擋下的環節。</p>
+</div>
+
+<div class="next-step-box">
+  <h4>② 本週可做(1 小時)</h4>
+  <p>把 Module 05 第三層那段「貼進 CLAUDE.md 的精簡版」放到你常用專案的 CLAUDE.md。</p>
+  <p>先挑兩三個你最常用 Claude Code 的專案,把規則段落貼進各自的 <code>CLAUDE.md</code>,讓 Claude Code 在這些專案裡自動遵守。</p>
+</div>
+
+<div class="next-step-box">
+  <h4>③ 下次有「兩條獨立工作線」時試 worktree</h4>
+  <p>下次當你發現自己準備同時推進兩條檔案不重疊的工作線(像 2026-04-28 的學科 / 術科那樣),<strong>不要再用切分支的方式</strong>。直接開兩個 worktree(別忘了:先 <code>git switch</code> 離開要開 worktree 的分支,新分支用 <code>-b</code> 一次建好)。</p>
+  <p>第一次嘗試會有點不習慣,但用過一次之後,「在同一目錄反覆切分支」會變成你不想做的事。</p>
+</div>
+
+<div class="next-step-box">
+  <h4>④ 把這份手冊歸檔進你的知識庫</h4>
+  <p>這份 PDF 加上前面提到的 <code>git-hygiene-rules.md</code> 規則模板,放進你的筆記庫對應的技術筆記分類。</p>
+  <p>未來你需要參考、需要傳給別人、需要寫部落格文章時,這份就是你的素材庫。</p>
+</div>
+
+<h2>結語</h2>
+<p>這份手冊的真正價值不在 Git 的指令——那些任何文件都查得到。它的價值在於把「<strong>程序紀律</strong>」這件事變得具體:從 2026-04-28 的真實失誤,提煉出規則,讓未來的 Claude Code 和未來的你,都不會再栽在同個地方。</p>
+<p>你已經有資深工程師才有的事後復盤習慣。把單次經驗轉化成永久規則——<strong>這就是 OQ 哲學的本質,也是這份手冊存在的理由</strong>。</p>
+<div class="callout teal" style="margin-top: 6mm;">
+<p>Git 的指令再多,都比不上一個簡單的習慣:<strong>切分支後跑一次 <code>git branch --show-current</code></strong>。把這個動作變成肌肉記憶,你已經贏過 90% 的開發者。</p>
+</div>
+<p style="margin-top: 12mm; text-align: center; color: var(--muted); font-style: italic; font-size: 9.5pt;">— 完 —</p>
+
+</div>
+
+</body>
+</html>

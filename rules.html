@@ -51,6 +51,9 @@
   .rule-body b{color:var(--text);}
   .rule-body ul{margin:6px 0 0;padding-left:18px;}
   .rule-body li{margin-bottom:4px;}
+  .say{margin-top:10px;background:var(--teal-soft);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;padding:9px 13px;font-size:14.5px;color:var(--text-dim);line-height:1.6;}
+  .say .sl{font-family:var(--mono);font-size:10.5px;letter-spacing:0.15em;text-transform:uppercase;color:var(--teal);margin-right:7px;}
+  .say .q{color:var(--text);}
   code{font-family:var(--mono);font-size:0.85em;background:var(--surface-2);color:var(--pink);padding:1px 6px;border-radius:4px;word-break:break-word;}
   .term{font-family:var(--mono);font-size:12.5px;background:#0d0917;color:#e0d8ec;border-radius:10px;padding:12px 14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;border:1px solid var(--line);margin:12px 0;}
   .term .hl{color:#e8a33d;font-weight:600;}
@@ -91,11 +94,13 @@
       <span class="rule-id">RULE A1</span>
       <div class="rule-title">切分支後必須驗證</div>
       <div class="rule-body">執行 <code>git checkout</code> / <code>git switch</code> / <code>git checkout -b</code> 之後,<b>下一個寫檔動作前</b>,必須先跑 <code>git branch --show-current</code> 並回報實際輸出。不根據對話脈絡假設已切。</div>
+      <div class="say"><span class="sl">對 AI 說</span><span class="q">「每次切分支後,先跑 git branch --show-current 回報給我看,別用猜的」</span></div>
     </div>
     <div class="rule">
       <span class="rule-id">RULE A2</span>
       <div class="rule-title">commit 永遠用 specific filenames</div>
       <div class="rule-body">預設用 <code>git add &lt;檔案路徑&gt;</code>,不用 <code>git add -A</code> / <code>git add .</code> / <code>git commit -a</code>。唯一例外:開發者明確指示「全部加進去」,且當下已檢視 <code>git status</code> 確認沒有跨工作線污染。</div>
+      <div class="say"><span class="sl">對 AI 說</span><span class="q">「commit 時只加我指定的檔案,不要用 git add -A 或 git add .」</span></div>
     </div>
     <div class="rule">
       <span class="rule-id">RULE A3</span>
@@ -103,16 +108,19 @@
       <div class="rule-body">切換分支前必須先 <code>git status</code>。發現 unstaged / staged 改動,<b>停下來、回報、等決策</b>,三選一:
         <ul><li><b>Commit</b>:在當前分支 commit(用 specific filenames)</li><li><b>Stash</b>:<code>git stash push -m "描述"</code></li><li><b>Worktree</b>:不切分支,改開 worktree</li></ul>
       </div>
+      <div class="say"><span class="sl">對 AI 說</span><span class="q">「切分支前先看 git status,有還沒 commit 的改動就停下來問我」</span></div>
     </div>
     <div class="rule">
       <span class="rule-id">RULE A4</span>
       <div class="rule-title">並行工作線預設用 worktree</div>
       <div class="rule-body">同時推進<b>兩條以上獨立工作線</b>、且檔案範圍可預期不重疊時,預設建議 <code>git worktree</code>,而非反覆切分支。判斷標準:不重疊 = 涉及的目錄沒交集(如 <code>src/data/...</code> vs <code>src/modules/...</code>)。</div>
+      <div class="say"><span class="sl">對 AI 說</span><span class="q">「這兩條工作線檔案不重疊,幫我各開一個 worktree,不要反覆切分支」</span></div>
     </div>
     <div class="rule">
       <span class="rule-id">RULE A5</span>
       <div class="rule-title">預覽/測試前必驗證分支</div>
       <div class="rule-body">跑 <code>npm run dev</code> / 測試 / 預覽前,先 <code>git branch --show-current</code>。若開發者問「為什麼新功能不見了」,<b>第一個檢查項必定是當前分支</b>,在懷疑功能本身之前。</div>
+      <div class="say"><span class="sl">對 AI 說</span><span class="q">「跑 dev 或測試前,先告訴我現在在哪個分支」</span></div>
     </div>
   </div>
 
@@ -123,11 +131,11 @@
       <span class="layer-title">建議規則(SHOULD)</span>
       <span class="layer-for">給開發者本人</span>
     </div>
-    <div class="rule"><span class="rule-id">RULE B1</span><div class="rule-title">每次 commit 前先 git status</div><div class="rule-body">養成「commit 前先看一眼」的肌肉記憶。一秒鐘,擋掉八成意外。</div></div>
-    <div class="rule"><span class="rule-id">RULE B2</span><div class="rule-title">add -A 前先 git diff --staged</div><div class="rule-body">真要 <code>add -A</code>,先看一眼即將加進去的差異是否符合預期。尤其工作目錄有「不確定還在不在的舊檔」時。</div></div>
-    <div class="rule"><span class="rule-id">RULE B3</span><div class="rule-title">跑預覽前先看分支</div><div class="rule-body"><code>npm run dev</code> 前先確認分支。要看「最新合併進 main 的功能」,必須先 <code>git checkout main && git pull</code>,不能站在舊分支等。</div></div>
-    <div class="rule"><span class="rule-id">RULE B4</span><div class="rule-title">不重疊的並行工作線 → 直接開 worktree</div><div class="rule-body">準備同時推進兩條檔案不重疊的工作線時,先停下來開 worktree:<code>git worktree add ../專案-第二條線 &lt;分支&gt;</code>。WIP 飄移的成本遠大於開 worktree。</div></div>
-    <div class="rule"><span class="rule-id">RULE B5</span><div class="rule-title">重要的 WIP 不過夜</div><div class="rule-body">打算明天繼續的 WIP,今晚至少 stash:<code>git stash push -m "明天繼續:..."</code>。比讓它飄一整晚安全得多。</div></div>
+    <div class="rule"><span class="rule-id">RULE B1</span><div class="rule-title">每次 commit 前先 git status</div><div class="rule-body">養成「commit 前先看一眼」的肌肉記憶。一秒鐘,擋掉八成意外。</div><div class="say"><span class="sl">對 AI 說</span><span class="q">「commit 前先 git status 給我看一眼」</span></div></div>
+    <div class="rule"><span class="rule-id">RULE B2</span><div class="rule-title">add -A 前先 git diff --staged</div><div class="rule-body">真要 <code>add -A</code>,先看一眼即將加進去的差異是否符合預期。尤其工作目錄有「不確定還在不在的舊檔」時。</div><div class="say"><span class="sl">對 AI 說</span><span class="q">「要 add -A 之前,先 git diff --staged 讓我確認要進去的差異」</span></div></div>
+    <div class="rule"><span class="rule-id">RULE B3</span><div class="rule-title">跑預覽前先看分支</div><div class="rule-body"><code>npm run dev</code> 前先確認分支。要看「最新合併進 main 的功能」,必須先 <code>git checkout main && git pull</code>,不能站在舊分支等。</div><div class="say"><span class="sl">對 AI 說</span><span class="q">「我要看 main 最新合併的功能,先 checkout main 並 pull 再跑 dev」</span></div></div>
+    <div class="rule"><span class="rule-id">RULE B4</span><div class="rule-title">不重疊的並行工作線 → 直接開 worktree</div><div class="rule-body">準備同時推進兩條檔案不重疊的工作線時,先停下來開 worktree:<code>git worktree add ../專案-第二條線 &lt;分支&gt;</code>。WIP 飄移的成本遠大於開 worktree。</div><div class="say"><span class="sl">對 AI 說</span><span class="q">「我準備同時做兩條線,先幫我開好第二個 worktree」</span></div></div>
+    <div class="rule"><span class="rule-id">RULE B5</span><div class="rule-title">重要的 WIP 不過夜</div><div class="rule-body">打算明天繼續的 WIP,今晚至少 stash:<code>git stash push -m "明天繼續:..."</code>。比讓它飄一整晚安全得多。</div><div class="say"><span class="sl">對 AI 說</span><span class="q">「今天的 WIP 先 stash 起來,訊息標『明天繼續』」</span></div></div>
   </div>
 
   <!-- 第三層 AUTO -->
@@ -137,13 +145,14 @@
       <span class="layer-title">自動化(AUTO)</span>
       <span class="layer-for">設定一次,永久受益</span>
     </div>
-    <div class="rule"><span class="rule-id">RULE C1</span><div class="rule-title">.gitignore 必含條目</div><div class="rule-body">編輯器(<code>.vscode/</code>、<code>.idea/</code>)、系統(<code>.DS_Store</code>)、環境變數(<code>.env</code> 系列)、相依套件(<code>node_modules/</code>)、建置產物(<code>dist/</code>)、AI 工具本地設定(<code>.claude/settings.local.json</code>)。</div></div>
+    <div class="rule"><span class="rule-id">RULE C1</span><div class="rule-title">.gitignore 必含條目</div><div class="rule-body">編輯器(<code>.vscode/</code>、<code>.idea/</code>)、系統(<code>.DS_Store</code>)、環境變數(<code>.env</code> 系列)、相依套件(<code>node_modules/</code>)、建置產物(<code>dist/</code>)、AI 工具本地設定(<code>.claude/settings.local.json</code>)。</div><div class="say"><span class="sl">對 AI 說</span><span class="q">「幫我建一份 .gitignore,把編輯器設定、.env、node_modules、.claude/settings.local.json 都加進去」</span></div></div>
     <div class="rule"><span class="rule-id">RULE C2</span><div class="rule-title">Shell prompt 顯示當前分支(強烈推薦)</div><div class="rule-body">讓終端機永遠顯示你站在哪個分支——眼睛掃到就看到,比每次手動查更有效。Git Bash 在 <code>~/.bashrc</code> 加:</div>
       <div class="term"><span class="cm">parse_git_branch() {
   git branch 2&gt; /dev/null | sed -e '/^[^*]/d' -e 's/* \(.*\)/ (\1)/'
 }
 export PS1="\u@\h \w\$(parse_git_branch) $ "</span></div>
       <div class="rule-body">之後 prompt 長這樣:<code>qing@windows ~/myapp (feature/login) $</code></div>
+      <div class="say"><span class="sl">對 AI 說</span><span class="q">「幫我設定 Git Bash 的 prompt,讓終端機永遠顯示當前分支」</span></div>
     </div>
   </div>
 
